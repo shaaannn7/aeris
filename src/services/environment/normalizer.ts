@@ -7,7 +7,7 @@ import {
   PollutantBreakdown,
 } from "@/types/environment";
 import { getAQIDetail, getWeatherConditionDescription } from "./aqi-standards";
-import { computeCPCBNationalAqi, computeCPCBSeriesPointAqi } from "./cpcb-aqi";
+import { computeCPCBSeriesPointAqi } from "./cpcb-aqi";
 import { fetchAirQualityData, fetchWeatherData } from "./open-meteo-client";
 
 interface CacheEntry {
