@@ -1,22 +1,22 @@
 # AERIS Setup & Deployment Guide
 
-This document provides step-by-step instructions for running AERIS locally or deploying to production.
+This guide covers running AERIS locally, configuring optional API keys, running tests, and deploying to Vercel.
 
 ---
 
 ## 1. Prerequisites
 
-- **Node.js**: v18.17.0 or higher (Node v20+ recommended, tested on Node v24).
-- **npm** or **pnpm** or **bun**.
+- **Node.js**: `v18.17.0` or higher (`npm run build` and Vitest verified on Node 24).
+- **npm** (or another Node package manager using `package.json`).
 
 ---
 
-## 2. Quickstart (Hackathon Demo Mode — Zero Configuration)
+## 2. Quickstart (Zero-Configuration Mode)
 
-AERIS is engineered with an out-of-the-box **zero configuration mode**:
-- Atmospheric and weather data are powered by **Open-Meteo**, which requires **no API keys**.
-- An intelligent local context engine automatically provides contextual AI responses if `GEMINI_API_KEY` is not present.
-- A local storage state manager persists actions, routines, and user preferences if Supabase is not configured.
+AERIS runs immediately with **zero mandatory API keys**:
+- Air quality, weather, and city search use **Open-Meteo** (no key required) with an automatic late-November winter smog sample fallback when offline.
+- Daily plans (`POST /api/v1/plans/generate`) and Q&A (`POST /api/v1/assistant/chat`) compute numbers deterministically and use the local rule/context engine whenever `GEMINI_API_KEY` is unset.
+- Preferences, routines, and CO₂e logs persist in browser `localStorage` if Supabase is not configured.
 
 ```bash
 # 1. Install dependencies
@@ -24,62 +24,58 @@ npm install
 
 # 2. Start local development server
 npm run dev
-
-# 3. Open in browser
-http://localhost:3000
 ```
+
+Open [http://localhost:3000](http://localhost:3000). Default station is **New Delhi** on **Indian AQI (CPCB)** (`INDIAN_CITY_PRESETS[0]` in `src/lib/store/aeris-store.tsx`).
 
 ---
 
-## 3. Environment Variables (Production & Live GenAI)
+## 3. Optional Environment Variables
 
-Create `.env.local` in the project root:
+Copy `.env.example` to `.env.local` if you want live Google Gemini explanations or Supabase profile updates:
 
 ```env
-# Optional: Google Gemini API (Enables live LLM streaming & synthesis)
+# Optional: Google Gemini API key (unlocks LLM-worded explanations in plans/generate and assistant/chat)
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-1.5-flash
 
-# Optional: Supabase Authentication & PostgreSQL
+# Optional: Gemini model name (defaults to gemini-2.5-flash in src/services/ai/gemini-provider.ts)
+GEMINI_MODEL=gemini-2.5-flash
+
+# Optional: Supabase project credentials (used in src/lib/supabase/client.ts & /onboarding)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-
-# Default Regional Coordinates (Defaults to Jaipur, Rajasthan)
-NEXT_PUBLIC_DEFAULT_CITY=Jaipur
-NEXT_PUBLIC_DEFAULT_LAT=26.9124
-NEXT_PUBLIC_DEFAULT_LON=75.7873
 ```
+
+*(Note: AERIS reads only those 4 `process.env.*` variables in `src/`. Gemini uses structured `generateContent` JSON responses, not streaming.)*
 
 ---
 
-## 4. Database Setup (Supabase PostgreSQL)
+## 4. Optional Database Setup (Supabase PostgreSQL)
 
-If connecting to a live Supabase project:
-1. Open your Supabase SQL Editor.
-2. Run the SQL migration located at `supabase/migrations/001_initial_schema.sql`.
-3. This creates all 8 core tables with Row-Level Security (RLS) enabled and verified user isolation.
+If connecting a Supabase project:
+1. Open the Supabase SQL Editor.
+2. Run [`supabase/migrations/001_initial_schema.sql`](../supabase/migrations/001_initial_schema.sql) to create the 8 core tables (`profiles`, `locations`, `environmental_snapshots`, `recommendation_plans`, `recommendation_actions`, `impact_records`, `conversations`, `messages`) with Row-Level Security enabled.
 
 ---
 
 ## 5. Verification & Testing
 
 ```bash
-# Run full Vitest suite (18 unit and integration tests)
+# Run full Vitest suite (9 test files, 37 tests)
 npm test
 
-# Run TypeScript typecheck
+# Run TypeScript type check
 npx tsc --noEmit
 
-# Run production build
+# Build production bundle
 npm run build
 ```
 
 ---
 
-## 6. Production Deployment (Vercel)
+## 6. Deployment (Vercel)
 
-1. Push code to your GitHub repository.
-2. Import project in Vercel.
-3. Configure `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel Environment Settings.
+1. Push your repository to GitHub.
+2. Import the repository into Vercel as a Next.js project.
+3. Add any optional variables (`GEMINI_API_KEY`, `GEMINI_MODEL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) under **Settings → Environment Variables**.
 4. Deploy.
