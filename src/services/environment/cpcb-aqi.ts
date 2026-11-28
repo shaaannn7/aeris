@@ -122,11 +122,14 @@ export function getCPCBBand(aqi: number): CPCBBandDefinition {
 }
 
 /**
- * Computes position percentage (2% - 98%) across the equal-segment 6-band CPCB bar.
+ * Computes position percentage (2% - 98%) across an equal-segment band spectrum bar.
  */
-export function getCPCBSpectrumPercent(aqi: number): number {
-  const clamped = Math.max(0, Math.min(500, aqi));
-  const bands = CPCB_AQI_BANDS;
+export function computeBandSpectrumPercent(
+  aqi: number,
+  bands: ReadonlyArray<{ min: number; max: number }>
+): number {
+  if (bands.length === 0) return 50;
+  const clamped = Math.max(0, Math.min(bands[bands.length - 1].max, aqi));
   const segWidth = 100 / bands.length;
   for (let i = 0; i < bands.length; i++) {
     const b = bands[i];
@@ -137,6 +140,13 @@ export function getCPCBSpectrumPercent(aqi: number): number {
     }
   }
   return 98;
+}
+
+/**
+ * Computes position percentage (2% - 98%) across the equal-segment 6-band CPCB bar.
+ */
+export function getCPCBSpectrumPercent(aqi: number): number {
+  return computeBandSpectrumPercent(aqi, CPCB_AQI_BANDS);
 }
 
 /**

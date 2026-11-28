@@ -4,7 +4,11 @@ import {
   OutdoorWindowRecommendation,
 } from "@/types/environment";
 import { getAQIDetail } from "./aqi-standards";
-import { computeCPCBNationalAqi, computeCPCBSeriesPointAqi } from "./cpcb-aqi";
+import {
+  CPCBSeriesInputs,
+  computeCPCBNationalAqi,
+  computeCPCBSeriesPointAqi,
+} from "./cpcb-aqi";
 
 interface ActivityProfile {
   name: string;
@@ -46,12 +50,14 @@ export function getSlotAqi(
  * for each hour in a forecast slice.
  */
 export function getForecastCpcbAqis(forecast: HourlyForecastItem[]): number[] {
-  const o3Series = forecast.map((f) => f.o3 ?? f.o3_8h ?? null);
-  const coSeries = forecast.map((f) => f.co ?? f.co_8h ?? null);
-  const pm25Series = forecast.map((f) => f.pm2_5);
-  const pm10Series = forecast.map((f) => f.pm10);
-  const no2Series = forecast.map((f) => f.no2 ?? null);
-  const so2Series = forecast.map((f) => f.so2 ?? null);
+  const seriesInputs: CPCBSeriesInputs = {
+    pm2_5: forecast.map((f) => f.pm2_5),
+    pm10: forecast.map((f) => f.pm10),
+    no2: forecast.map((f) => f.no2 ?? null),
+    so2: forecast.map((f) => f.so2 ?? null),
+    o3: forecast.map((f) => f.o3 ?? f.o3_8h ?? null),
+    coUgM3: forecast.map((f) => f.co ?? f.co_8h ?? null),
+  };
 
   return forecast.map((item, idx) => {
     const hasRawPollutants =
@@ -62,18 +68,7 @@ export function getForecastCpcbAqis(forecast: HourlyForecastItem[]): number[] {
     ) {
       return item.cpcbAqi;
     }
-    const res = computeCPCBSeriesPointAqi(
-      {
-        pm2_5: pm25Series,
-        pm10: pm10Series,
-        no2: no2Series,
-        so2: so2Series,
-        o3: o3Series,
-        coUgM3: coSeries,
-      },
-      idx
-    );
-    return Math.round(res.aqi);
+    return Math.round(computeCPCBSeriesPointAqi(seriesInputs, idx).aqi);
   });
 }
 
@@ -118,6 +113,41 @@ export interface BestWindowResult {
   allWindowsPoor: boolean;
   primaryConcern: string;
   reasoning: string;
+}
+
+/**
+ * Selects the contiguous 2-hour window (or single-slot fallback) with the lowest average AQI
+ * from an ordered array of candidate forecast indices.
+ */
+function selectLowestAqiWindow(
+  candidateIndices: number[],
+  getScore: (idx: number) => number
+): { bestStartIndex: number; bestEndIndex: number } {
+  let bestStartIndex = candidateIndices[0];
+  let bestEndIndex = candidateIndices[0];
+  let lowestAvg = Infinity;
+
+  for (let i = 0; i < candidateIndices.length; i++) {
+    const idx1 = candidateIndices[i];
+    const nextIdx = i + 1 < candidateIndices.length ? candidateIndices[i + 1] : -1;
+    if (nextIdx === idx1 + 1) {
+      const avg = (getScore(idx1) + getScore(nextIdx)) / 2;
+      if (avg < lowestAvg) {
+        lowestAvg = avg;
+        bestStartIndex = idx1;
+        bestEndIndex = nextIdx;
+      }
+    } else if (candidateIndices.length === 1 || lowestAvg === Infinity) {
+      const single = getScore(idx1);
+      if (single < lowestAvg) {
+        lowestAvg = single;
+        bestStartIndex = idx1;
+        bestEndIndex = idx1;
+      }
+    }
+  }
+
+  return { bestStartIndex, bestEndIndex };
 }
 
 function formatHourTick(d: Date): string {
@@ -175,29 +205,10 @@ export function getBestWindow(snapshot: EnvironmentalSnapshot): BestWindowResult
   const slotAqi = (idx: number) =>
     standard === "CPCB" ? fullCpcbAqis[idx] : getSlotAqi(forecast[idx], standard);
 
-  let bestStartIndex = candidateIndices[0];
-  let bestEndIndex = candidateIndices[0];
-  let lowestAvgAqi = Infinity;
-
-  for (let i = 0; i < candidateIndices.length; i++) {
-    const idx1 = candidateIndices[i];
-    const nextIdx = i + 1 < candidateIndices.length ? candidateIndices[i + 1] : -1;
-    if (nextIdx === idx1 + 1) {
-      const avgCpcb = (fullCpcbAqis[idx1] + fullCpcbAqis[nextIdx]) / 2;
-      if (avgCpcb < lowestAvgAqi) {
-        lowestAvgAqi = avgCpcb;
-        bestStartIndex = idx1;
-        bestEndIndex = nextIdx;
-      }
-    } else if (candidateIndices.length === 1 || lowestAvgAqi === Infinity) {
-      const aqi1 = fullCpcbAqis[idx1];
-      if (aqi1 < lowestAvgAqi) {
-        lowestAvgAqi = aqi1;
-        bestStartIndex = idx1;
-        bestEndIndex = idx1;
-      }
-    }
-  }
+  const { bestStartIndex, bestEndIndex } = selectLowestAqiWindow(
+    candidateIndices,
+    (idx) => fullCpcbAqis[idx]
+  );
 
   const startDate = new Date(forecast[bestStartIndex].time);
   const endDatePlus1h = new Date(forecast[bestEndIndex].time);
@@ -328,29 +339,10 @@ export function evaluateOutdoorWindows(
     });
     if (candidateIndices.length === 0) candidateIndices = hourlyFitness.map((_, i) => i);
 
-    bestStartIndex = candidateIndices[0];
-    bestEndIndex = candidateIndices[0];
-    let lowestAvgAqi = Infinity;
-
-    for (let i = 0; i < candidateIndices.length; i++) {
-      const idx1 = candidateIndices[i];
-      const nextIdx = i + 1 < candidateIndices.length ? candidateIndices[i + 1] : -1;
-      if (nextIdx === idx1 + 1) {
-        const avgAqi = (hourlyFitness[idx1].aqi + hourlyFitness[nextIdx].aqi) / 2;
-        if (avgAqi < lowestAvgAqi) {
-          lowestAvgAqi = avgAqi;
-          bestStartIndex = idx1;
-          bestEndIndex = nextIdx;
-        }
-      } else if (candidateIndices.length === 1 || lowestAvgAqi === Infinity) {
-        const avgAqi = hourlyFitness[idx1].aqi;
-        if (avgAqi < lowestAvgAqi) {
-          lowestAvgAqi = avgAqi;
-          bestStartIndex = idx1;
-          bestEndIndex = idx1;
-        }
-      }
-    }
+    ({ bestStartIndex, bestEndIndex } = selectLowestAqiWindow(
+      candidateIndices,
+      (idx) => hourlyFitness[idx].aqi
+    ));
 
     const startTime = new Date(hourlyFitness[bestStartIndex].time);
     const endTime = new Date(hourlyFitness[bestEndIndex].time);

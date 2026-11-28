@@ -187,12 +187,16 @@ export function generateRealisticDemoSnapshot(
     : isBengaluru
     ? "Mild winter breeze"
     : "Winter mist & street haze";
-  const resolvedWeatherCond = getWeatherConditionDescription(
-    isDelhiNCR ? 45 : 2,
-    currentSlot.pm2_5,
-    currentSlot.cpcbAqi ?? aqiValue,
-    "CPCB"
-  );
+  const isHazy = (currentSlot.cpcbAqi ?? 0) > 100 || currentSlot.pm2_5 > 60;
+  const conditionDescription =
+    isHazy && !/smog|haze/i.test(baseWeatherDesc)
+      ? getWeatherConditionDescription(
+          isDelhiNCR ? 45 : 2,
+          currentSlot.pm2_5,
+          currentSlot.cpcbAqi ?? aqiValue,
+          "CPCB"
+        )
+      : baseWeatherDesc;
 
   const weather: CurrentWeather = {
     temperatureC: isDelhiNCR ? 22 : currentSlot.temperatureC,
@@ -201,12 +205,7 @@ export function generateRealisticDemoSnapshot(
     windSpeedKmh: isDelhiNCR ? 4.2 : currentSlot.windSpeedKmh,
     windDirectionDeg: 310,
     weatherCode: isDelhiNCR ? 45 : 2,
-    conditionDescription:
-      (currentSlot.cpcbAqi ?? 0) > 100 || currentSlot.pm2_5 > 60
-        ? baseWeatherDesc.toLowerCase().includes("smog") || baseWeatherDesc.toLowerCase().includes("haze")
-          ? baseWeatherDesc
-          : resolvedWeatherCond
-        : baseWeatherDesc,
+    conditionDescription,
   };
 
   return {

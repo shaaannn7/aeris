@@ -1,5 +1,11 @@
 import { AQICategory, AQIStandard } from "@/types/environment";
-import { CPCB_AQI_BANDS, getCPCBBand, getCPCBSpectrumPercent, toCpcbEquivalentAqi } from "./cpcb-aqi";
+import {
+  CPCB_AQI_BANDS,
+  computeBandSpectrumPercent,
+  getCPCBBand,
+  getCPCBSpectrumPercent,
+  toCpcbEquivalentAqi,
+} from "./cpcb-aqi";
 
 export interface ScaleBandItem {
   id: string;
@@ -77,18 +83,7 @@ export function getStandardSpectrumPercent(aqi: number, standard: AQIStandard = 
   if (standard === "CPCB") {
     return getCPCBSpectrumPercent(aqi);
   }
-  const bands = getAQIStandardConfig(standard).bands;
-  const clamped = Math.max(0, Math.min(bands[bands.length - 1].max, aqi));
-  const segWidth = 100 / bands.length;
-  for (let i = 0; i < bands.length; i++) {
-    const b = bands[i];
-    if (clamped <= b.max || i === bands.length - 1) {
-      const span = Math.max(1, b.max - b.min);
-      const localRatio = Math.max(0, Math.min(1, (clamped - b.min) / span));
-      return Math.max(2, Math.min(98, i * segWidth + localRatio * segWidth));
-    }
-  }
-  return 98;
+  return computeBandSpectrumPercent(aqi, getAQIStandardConfig(standard).bands);
 }
 
 export interface AQICategoryDetail {
