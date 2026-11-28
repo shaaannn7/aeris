@@ -54,12 +54,11 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     label: "Satisfactory",
     shortLabel: "Satisfactory",
     rangeLabel: "51–100",
-    label_hi: undefined,
     colorHex: "#9AE68C",
     bgHex: "rgba(154, 230, 140, 0.14)",
     healthMessage: "Minor breathing discomfort only for unusually sensitive people.",
     sensitiveMessage: "Children and elders can stay active outside; monitor asthma symptoms near busy roads.",
-  } as CPCBBandDefinition,
+  },
   {
     id: "MODERATE",
     band: 3,
