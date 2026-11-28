@@ -6,6 +6,9 @@ import {
   LogImpactActionSchema,
 } from "@/lib/validation/schemas";
 import { fallbackAERISResponse } from "@/services/ai/gemini-provider";
+import { NextRequest } from "next/server";
+import { GET as environmentHandler } from "@/app/api/v1/environment/route";
+import { GET as forecastHandler } from "@/app/api/v1/environment/forecast/route";
 
 describe("API Validation & AI Safety Constraints", () => {
   it("validates environmental query bounds", () => {
@@ -110,5 +113,17 @@ describe("API Validation & AI Safety Constraints", () => {
     expect(response.reply).toContain("Jaipur");
     expect(response.reply).toContain("175");
     expect(response.source).toBe("AERIS Context Engine (Local Intelligence)");
+  });
+
+  it("rejects missing or non-numeric coordinates cleanly on environment & forecast routes", async () => {
+    const missingEnvRes = await environmentHandler(
+      new NextRequest("http://localhost:3000/api/v1/environment")
+    );
+    expect(missingEnvRes.status).toBe(400);
+
+    const invalidForecastRes = await forecastHandler(
+      new NextRequest("http://localhost:3000/api/v1/environment/forecast?lat=999&lon=77")
+    );
+    expect(invalidForecastRes.status).toBe(400);
   });
 });

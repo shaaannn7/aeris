@@ -128,7 +128,19 @@ const reportsStore: CommunityReportItem[] = [
 ];
 
 // Rate-limiter window (25s between burn reports per clientId)
+const RATE_LIMIT_WINDOW_MS = 25_000;
 const lastReportTimestamps = new Map<string, number>();
+
+function recordReportTimestamp(rateKey: string, now: number): void {
+  if (lastReportTimestamps.size >= 200) {
+    for (const [k, ts] of lastReportTimestamps.entries()) {
+      if (now - ts >= RATE_LIMIT_WINDOW_MS) {
+        lastReportTimestamps.delete(k);
+      }
+    }
+  }
+  lastReportTimestamps.set(rateKey, now);
+}
 
 function computeSocietyMetrics(code: string) {
   const matched = societyActionsStore.filter((a) => a.societyCode === code);
@@ -334,13 +346,13 @@ export async function POST(req: NextRequest) {
       const rateKey = data.clientId || "anonymous-web";
       const lastTs = lastReportTimestamps.get(rateKey) ?? 0;
       const now = Date.now();
-      if (now - lastTs < 25_000) {
+      if (now - lastTs < RATE_LIMIT_WINDOW_MS) {
         return NextResponse.json(
           { error: "Please wait 25 seconds before filing another burning report." },
           { status: 429 }
         );
       }
-      lastReportTimestamps.set(rateKey, now);
+      recordReportTimestamp(rateKey, now);
 
       const normalizedCode = data.societyCode.toUpperCase();
       const report: CommunityReportItem = {

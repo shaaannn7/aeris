@@ -8,15 +8,22 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const lat = searchParams.get("lat");
-    const lon = searchParams.get("lon");
+    const rawLat = searchParams.get("lat");
+    const rawLon = searchParams.get("lon");
     const standard = searchParams.get("standard") || "US";
     const cityName = searchParams.get("cityName") || "Custom Location";
     const forceFresh = searchParams.get("fresh") === "true";
 
+    if (!rawLat?.trim() || !rawLon?.trim()) {
+      return NextResponse.json(
+        { error: "Missing required lat and lon query parameters" },
+        { status: 400 }
+      );
+    }
+
     const parsed = EnvironmentQuerySchema.safeParse({
-      lat: Number(lat),
-      lon: Number(lon),
+      lat: Number(rawLat),
+      lon: Number(rawLon),
       standard,
       cityName,
     });

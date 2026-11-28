@@ -17,6 +17,24 @@ interface CacheEntry {
 
 const memoryCache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 20 * 60 * 1000; // 20 minutes per architecture spec
+const MAX_CACHE_ENTRIES = 100;
+
+function setCachedSnapshot(cacheKey: string, snapshot: EnvironmentalSnapshot): void {
+  const now = Date.now();
+  if (memoryCache.size >= MAX_CACHE_ENTRIES) {
+    for (const [k, entry] of memoryCache.entries()) {
+      if (now - entry.cachedAt >= CACHE_TTL_MS) {
+        memoryCache.delete(k);
+      }
+    }
+    while (memoryCache.size >= MAX_CACHE_ENTRIES) {
+      const oldestKey = memoryCache.keys().next().value;
+      if (!oldestKey) break;
+      memoryCache.delete(oldestKey);
+    }
+  }
+  memoryCache.set(cacheKey, { snapshot, cachedAt: now });
+}
 
 export function getCacheKey(lat: number, lon: number, standard: AQIStandard): string {
   return `${lat.toFixed(3)}_${lon.toFixed(3)}_${standard}`;
@@ -232,7 +250,7 @@ export async function getEnvironmentalSnapshot(
   if (!airRes || !airRes.hourly || !airRes.hourly.time || airRes.hourly.time.length === 0) {
     console.warn("Live Open-Meteo failed; serving late-November winter smog sample data");
     const demo = generateRealisticDemoSnapshot(location, standard);
-    memoryCache.set(cacheKey, { snapshot: demo, cachedAt: Date.now() });
+    setCachedSnapshot(cacheKey, demo);
     return demo;
   }
 
@@ -372,6 +390,6 @@ export async function getEnvironmentalSnapshot(
     isDemo: false,
   };
 
-  memoryCache.set(cacheKey, { snapshot, cachedAt: Date.now() });
+  setCachedSnapshot(cacheKey, snapshot);
   return snapshot;
 }
