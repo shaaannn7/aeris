@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   AppLanguage,
   AQIStandard,
@@ -140,6 +140,22 @@ const DEFAULT_USER: UserPreferences = {
 
 const STORE_SCHEMA_VERSION = "aeris_v4_cpcb";
 
+function writeStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
+}
+
+function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
+}
+
 const AerisStoreContext = createContext<AerisStoreContextType | null>(null);
 
 export function AerisStoreProvider({ children }: { children: React.ReactNode }) {
@@ -154,40 +170,49 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
   const [completedImpactActions, setCompletedImpactActions] = useState<CompletedImpactAction[]>([]);
   const [toast, setToast] = useState<ToastItem | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userRef = useRef<UserPreferences>(DEFAULT_USER);
+  const dailyPlanRef = useRef<DailyPlan | null>(null);
+  const impactActionsRef = useRef<CompletedImpactAction[]>([]);
+  const impactIdSeqRef = useRef(0);
+  const envAbortRef = useRef<AbortController | null>(null);
+  const envRequestSeqRef = useRef(0);
   const isDemoMode = true;
 
-  const dismissToast = () => {
+  const dismissToast = useCallback(() => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast(null);
-  };
+  }, []);
 
-  const showToast = (
-    message: string,
-    opts?: { tone?: "success" | "info" | "error"; actionLabel?: string; onAction?: () => void }
-  ) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    const id = Date.now();
-    setToast({
-      id,
-      message,
-      tone: opts?.tone || "info",
-      actionLabel: opts?.actionLabel,
-      onAction: opts?.onAction,
-    });
-    const duration = opts?.actionLabel ? 5000 : 3200;
-    toastTimerRef.current = setTimeout(() => {
-      setToast((curr) => (curr?.id === id ? null : curr));
-    }, duration);
-  };
+  const showToast = useCallback(
+    (
+      message: string,
+      opts?: { tone?: "success" | "info" | "error"; actionLabel?: string; onAction?: () => void }
+    ) => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      const id = Date.now();
+      setToast({
+        id,
+        message,
+        tone: opts?.tone || "info",
+        actionLabel: opts?.actionLabel,
+        onAction: opts?.onAction,
+      });
+      const duration = opts?.actionLabel ? 5000 : 3200;
+      toastTimerRef.current = setTimeout(() => {
+        setToast((curr) => (curr?.id === id ? null : curr));
+      }, duration);
+    },
+    []
+  );
 
   useEffect(() => {
     try {
       const schemaVersion = localStorage.getItem("aeris_store_version");
       if (schemaVersion !== STORE_SCHEMA_VERSION) {
         // Migrate legacy pre-CPCB defaults cleanly to New Delhi + CPCB without trapping users on stale data
-        localStorage.setItem("aeris_store_version", STORE_SCHEMA_VERSION);
-        localStorage.setItem("aeris_aqi_standard", "CPCB");
-        localStorage.removeItem("aeris_daily_plan");
+        writeStorage("aeris_store_version", STORE_SCHEMA_VERSION);
+        writeStorage("aeris_aqi_standard", "CPCB");
+        removeStorage("aeris_daily_plan");
       }
 
       const savedLoc = schemaVersion === STORE_SCHEMA_VERSION ? localStorage.getItem("aeris_location") : null;
@@ -204,7 +229,11 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
       }
 
       const savedUser = schemaVersion === STORE_SCHEMA_VERSION ? localStorage.getItem("aeris_user") : null;
-      if (savedUser) setUserState({ ...DEFAULT_USER, ...JSON.parse(savedUser) });
+      if (savedUser) {
+        const mergedUser = { ...DEFAULT_USER, ...JSON.parse(savedUser) };
+        userRef.current = mergedUser;
+        setUserState(mergedUser);
+      }
 
       const savedPlan = localStorage.getItem("aeris_daily_plan");
       if (savedPlan) {
@@ -215,15 +244,18 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
           parsedPlan.items.length > 0 &&
           parsedPlan.items.every((it: any) => Boolean(it?.section && it?.activity));
         if (isValidStructuredPlan) {
+          dailyPlanRef.current = parsedPlan;
           setDailyPlanState(parsedPlan);
         } else {
-          localStorage.removeItem("aeris_daily_plan");
+          removeStorage("aeris_daily_plan");
         }
       }
 
       const savedImpact = localStorage.getItem("aeris_impact_actions");
       if (savedImpact) {
-        setCompletedImpactActions(JSON.parse(savedImpact));
+        const parsedImpact = JSON.parse(savedImpact);
+        impactActionsRef.current = parsedImpact;
+        setCompletedImpactActions(parsedImpact);
       } else {
         const seedImpact: CompletedImpactAction[] = [
           {
@@ -247,226 +279,262 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
             completedAt: new Date(Date.now() - 86400000).toISOString(),
           },
         ];
+        impactActionsRef.current = seedImpact;
         setCompletedImpactActions(seedImpact);
-        localStorage.setItem("aeris_impact_actions", JSON.stringify(seedImpact));
+        writeStorage("aeris_impact_actions", JSON.stringify(seedImpact));
       }
     } catch (e) {
       console.warn("Could not read localStorage for AERIS state", e);
     }
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      envAbortRef.current?.abort();
     };
   }, []);
 
-  const setLocation = (newLoc: LocationInfo) => {
-    setLocationState(newLoc);
-    // Clear previous city's daily plan so it regenerates for the newly selected station
-    setDailyPlanState(null);
-    try {
-      localStorage.setItem("aeris_location", JSON.stringify(newLoc));
-      localStorage.removeItem("aeris_daily_plan");
-    } catch {}
-    showToast(`Switched station to ${newLoc.name}`, { tone: "info" });
-  };
-
-  const setAqiStandard = (std: AQIStandard) => {
-    setAqiStandardState(std);
-    try {
-      localStorage.setItem("aeris_aqi_standard", std);
-    } catch {}
-  };
-
-  const setLanguage = (lang: AppLanguage) => {
-    setLanguageState(lang);
-    updateUserPreferences({ language: lang });
-    try {
-      localStorage.setItem("aeris_language", lang);
-    } catch {}
-    showToast(lang === "hi" ? "भाषा हिंदी पर सेट की गई" : "Language set to English", {
-      tone: "info",
-    });
-  };
-
-  const updateUserPreferences = (prefs: Partial<UserPreferences>) => {
-    const statusChanged =
-      prefs.familyStatus !== undefined && prefs.familyStatus !== user.familyStatus;
-    setUserState((prev) => {
-      const updated = { ...prev, ...prefs };
-      try {
-        localStorage.setItem("aeris_user", JSON.stringify(updated));
-        if (statusChanged) {
-          localStorage.removeItem("aeris_daily_plan");
-        }
-      } catch {}
-      return updated;
-    });
-    if (statusChanged && prefs.familyStatus) {
+  const setLocation = useCallback(
+    (newLoc: LocationInfo) => {
+      setLocationState(newLoc);
+      // Clear previous city's daily plan so it regenerates for the newly selected station
+      dailyPlanRef.current = null;
       setDailyPlanState(null);
-      showToast(`Household status: ${prefs.familyStatus} — plan updated`, { tone: "info" });
-    }
-  };
+      writeStorage("aeris_location", JSON.stringify(newLoc));
+      removeStorage("aeris_daily_plan");
+      showToast(`Switched station to ${newLoc.name}`, { tone: "info" });
+    },
+    [showToast]
+  );
 
-  const setDailyPlan = (plan: DailyPlan | null) => {
-    setDailyPlanState(plan);
-    try {
-      if (plan) {
-        localStorage.setItem("aeris_daily_plan", JSON.stringify(plan));
-      } else {
-        localStorage.removeItem("aeris_daily_plan");
+  const setAqiStandard = useCallback((std: AQIStandard) => {
+    setAqiStandardState(std);
+    writeStorage("aeris_aqi_standard", std);
+  }, []);
+
+  const updateUserPreferences = useCallback(
+    (prefs: Partial<UserPreferences>) => {
+      const prev = userRef.current;
+      const statusChanged =
+        prefs.familyStatus !== undefined && prefs.familyStatus !== prev.familyStatus;
+      const updated = { ...prev, ...prefs };
+      userRef.current = updated;
+      setUserState(updated);
+      writeStorage("aeris_user", JSON.stringify(updated));
+      if (statusChanged) {
+        removeStorage("aeris_daily_plan");
+        dailyPlanRef.current = null;
+        setDailyPlanState(null);
+        if (prefs.familyStatus) {
+          showToast(`Household status: ${prefs.familyStatus} — plan updated`, { tone: "info" });
+        }
       }
-    } catch {}
-  };
+    },
+    [showToast]
+  );
 
-  const togglePlanItemCompleted = (itemId: string) => {
-    setDailyPlanState((prev) => {
-      if (!prev) return prev;
-      const updatedItems = prev.items.map((item) =>
-        item.id === itemId ? { ...item, completed: !item.completed } : item
-      );
-      const updatedPlan = { ...prev, items: updatedItems };
-      try {
-        localStorage.setItem("aeris_daily_plan", JSON.stringify(updatedPlan));
-      } catch {}
-      return updatedPlan;
-    });
-  };
+  const setLanguage = useCallback(
+    (lang: AppLanguage) => {
+      setLanguageState(lang);
+      updateUserPreferences({ language: lang });
+      writeStorage("aeris_language", lang);
+      showToast(lang === "hi" ? "भाषा हिंदी पर सेट की गई" : "Language set to English", {
+        tone: "info",
+      });
+    },
+    [showToast, updateUserPreferences]
+  );
 
-  const removeImpactAction = (id: string) => {
-    let removedEntry: CompletedImpactAction | undefined;
-    setCompletedImpactActions((prev) => {
-      removedEntry = prev.find((item) => item.id === id);
-      const updated = prev.filter((item) => item.id !== id);
-      try {
-        localStorage.setItem("aeris_impact_actions", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-    if (removedEntry) {
-      const snapshotEntry = removedEntry;
-      showToast(`Removed “${snapshotEntry.title}”`, {
+  const setDailyPlan = useCallback((plan: DailyPlan | null) => {
+    dailyPlanRef.current = plan;
+    setDailyPlanState(plan);
+    if (plan) {
+      writeStorage("aeris_daily_plan", JSON.stringify(plan));
+    } else {
+      removeStorage("aeris_daily_plan");
+    }
+  }, []);
+
+  const togglePlanItemCompleted = useCallback((itemId: string) => {
+    const prev = dailyPlanRef.current;
+    if (!prev) return;
+    const updatedItems = prev.items.map((item) =>
+      item.id === itemId ? { ...item, completed: !item.completed } : item
+    );
+    const updatedPlan = { ...prev, items: updatedItems };
+    dailyPlanRef.current = updatedPlan;
+    setDailyPlanState(updatedPlan);
+    writeStorage("aeris_daily_plan", JSON.stringify(updatedPlan));
+  }, []);
+
+  const commitImpactActions = useCallback((next: CompletedImpactAction[]) => {
+    impactActionsRef.current = next;
+    setCompletedImpactActions(next);
+    writeStorage("aeris_impact_actions", JSON.stringify(next));
+  }, []);
+
+  const removeImpactAction = useCallback(
+    (id: string) => {
+      const target = impactActionsRef.current.find((item) => item.id === id);
+      if (!target) return;
+      commitImpactActions(impactActionsRef.current.filter((item) => item.id !== id));
+      showToast(`Removed “${target.title}”`, {
         tone: "info",
         actionLabel: "Undo",
         onAction: () => {
-          setCompletedImpactActions((prev) => {
-            const restored = [snapshotEntry, ...prev];
-            try {
-              localStorage.setItem("aeris_impact_actions", JSON.stringify(restored));
-            } catch {}
-            return restored;
-          });
+          commitImpactActions([
+            target,
+            ...impactActionsRef.current.filter((item) => item.id !== target.id),
+          ]);
         },
       });
-    }
-  };
+    },
+    [commitImpactActions, showToast]
+  );
 
-  const logImpactAction = (action: Omit<CompletedImpactAction, "id" | "completedAt">): string => {
-    const newId = `impact-${Date.now()}`;
-    const newEntry: CompletedImpactAction = {
-      ...action,
-      id: newId,
-      completedAt: new Date().toISOString(),
-    };
-    setCompletedImpactActions((prev) => {
-      const updated = [newEntry, ...prev];
-      try {
-        localStorage.setItem("aeris_impact_actions", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-    if (typeof window !== "undefined" && user.societyCode) {
-      fetch("/api/v1/community", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "log_choice",
-          societyCode: user.societyCode,
-          title: action.title,
-          co2eKg: action.savedKgCO2e,
-        }),
-      }).catch(() => {});
-    }
-    showToast(`Logged +${action.savedKgCO2e} kg CO₂e avoided`, {
-      tone: "success",
-      actionLabel: "Undo",
-      onAction: () => {
-        setCompletedImpactActions((prev) => {
-          const reverted = prev.filter((i) => i.id !== newId);
-          try {
-            localStorage.setItem("aeris_impact_actions", JSON.stringify(reverted));
-          } catch {}
-          return reverted;
-        });
-      },
-    });
-    return newId;
-  };
-
-  const totalSavedKgCO2e =
-    Math.round(completedImpactActions.reduce((acc, curr) => acc + curr.savedKgCO2e, 0) * 100) / 100;
-
-  const refreshEnvironmentalData = async (forceFresh: boolean = false) => {
-    setIsLoadingEnvironment(true);
-    setEnvironmentError(null);
-    try {
-      const params = new URLSearchParams({
-        lat: String(location.latitude),
-        lon: String(location.longitude),
-        standard: aqiStandard,
-        cityName: location.name,
-        ...(forceFresh ? { fresh: "true" } : {}),
+  const logImpactAction = useCallback(
+    (action: Omit<CompletedImpactAction, "id" | "completedAt">): string => {
+      const newId = `impact-${Date.now()}-${++impactIdSeqRef.current}`;
+      const newEntry: CompletedImpactAction = {
+        ...action,
+        id: newId,
+        completedAt: new Date().toISOString(),
+      };
+      commitImpactActions([newEntry, ...impactActionsRef.current]);
+      const societyCode = userRef.current.societyCode;
+      if (typeof window !== "undefined" && societyCode) {
+        fetch("/api/v1/community", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "log_choice",
+            societyCode,
+            title: action.title,
+            co2eKg: action.savedKgCO2e,
+          }),
+        }).catch(() => {});
+      }
+      showToast(`Logged +${action.savedKgCO2e} kg CO₂e avoided`, {
+        tone: "success",
+        actionLabel: "Undo",
+        onAction: () => {
+          commitImpactActions(impactActionsRef.current.filter((item) => item.id !== newId));
+        },
       });
-      const res = await fetch(`/api/v1/environment?${params.toString()}`);
-      if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
-      const data = await res.json();
-      setSnapshot(data);
-      if (forceFresh) {
-        showToast(`Refreshed telemetry for ${location.name}`, { tone: "success" });
+      return newId;
+    },
+    [commitImpactActions, showToast]
+  );
+
+  const totalSavedKgCO2e = useMemo(
+    () =>
+      Math.round(completedImpactActions.reduce((acc, curr) => acc + curr.savedKgCO2e, 0) * 100) /
+      100,
+    [completedImpactActions]
+  );
+
+  const refreshEnvironmentalData = useCallback(
+    async (forceFresh: boolean = false) => {
+      envAbortRef.current?.abort();
+      const controller = new AbortController();
+      envAbortRef.current = controller;
+      const requestId = ++envRequestSeqRef.current;
+
+      setIsLoadingEnvironment(true);
+      setEnvironmentError(null);
+      try {
+        const params = new URLSearchParams({
+          lat: String(location.latitude),
+          lon: String(location.longitude),
+          standard: aqiStandard,
+          cityName: location.name,
+          ...(forceFresh ? { fresh: "true" } : {}),
+        });
+        const res = await fetch(`/api/v1/environment?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
+        const data = await res.json();
+        if (requestId !== envRequestSeqRef.current) return;
+        setSnapshot(data);
+        if (forceFresh) {
+          showToast(`Refreshed telemetry for ${location.name}`, { tone: "success" });
+        }
+      } catch (err: any) {
+        if (err?.name === "AbortError" || requestId !== envRequestSeqRef.current) return;
+        console.error("Refresh environmental error:", err);
+        setEnvironmentError(err.message || "Couldn't load atmospheric telemetry");
+        if (forceFresh) {
+          showToast("Couldn't refresh atmospheric telemetry", { tone: "error" });
+        }
+      } finally {
+        if (requestId === envRequestSeqRef.current) {
+          setIsLoadingEnvironment(false);
+        }
       }
-    } catch (err: any) {
-      console.error("Refresh environmental error:", err);
-      setEnvironmentError(err.message || "Couldn't load atmospheric telemetry");
-      if (forceFresh) {
-        showToast("Couldn't refresh atmospheric telemetry", { tone: "error" });
-      }
-    } finally {
-      setIsLoadingEnvironment(false);
-    }
-  };
+    },
+    [location.latitude, location.longitude, location.name, aqiStandard, showToast]
+  );
 
   useEffect(() => {
     refreshEnvironmentalData(false);
-  }, [location.latitude, location.longitude, aqiStandard]);
+  }, [refreshEnvironmentalData]);
+
+  const contextValue = useMemo<AerisStoreContextType>(
+    () => ({
+      location,
+      setLocation,
+      aqiStandard,
+      setAqiStandard,
+      language,
+      setLanguage,
+      user,
+      updateUserPreferences,
+      snapshot,
+      setSnapshot,
+      isLoadingEnvironment,
+      setIsLoadingEnvironment,
+      environmentError,
+      dailyPlan,
+      setDailyPlan,
+      togglePlanItemCompleted,
+      completedImpactActions,
+      logImpactAction,
+      removeImpactAction,
+      totalSavedKgCO2e,
+      isDemoMode,
+      refreshEnvironmentalData,
+      toast,
+      showToast,
+      dismissToast,
+    }),
+    [
+      location,
+      setLocation,
+      aqiStandard,
+      setAqiStandard,
+      language,
+      setLanguage,
+      user,
+      updateUserPreferences,
+      snapshot,
+      isLoadingEnvironment,
+      environmentError,
+      dailyPlan,
+      setDailyPlan,
+      togglePlanItemCompleted,
+      completedImpactActions,
+      logImpactAction,
+      removeImpactAction,
+      totalSavedKgCO2e,
+      isDemoMode,
+      refreshEnvironmentalData,
+      toast,
+      showToast,
+      dismissToast,
+    ]
+  );
 
   return (
-    <AerisStoreContext.Provider
-      value={{
-        location,
-        setLocation,
-        aqiStandard,
-        setAqiStandard,
-        language,
-        setLanguage,
-        user,
-        updateUserPreferences,
-        snapshot,
-        setSnapshot,
-        isLoadingEnvironment,
-        setIsLoadingEnvironment,
-        environmentError,
-        dailyPlan,
-        setDailyPlan,
-        togglePlanItemCompleted,
-        completedImpactActions,
-        logImpactAction,
-        removeImpactAction,
-        totalSavedKgCO2e,
-        isDemoMode,
-        refreshEnvironmentalData,
-        toast,
-        showToast,
-        dismissToast,
-      }}
-    >
+    <AerisStoreContext.Provider value={contextValue}>
       {children}
     </AerisStoreContext.Provider>
   );
