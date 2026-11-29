@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MapPin, Wind, Droplets, Sun } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { EnvironmentalSnapshot, AQIStandard } from "@/types/environment";
@@ -35,9 +35,10 @@ export function AQIHeroEditorial({
   const detail = getAQIDetail(roundedAqi, standard);
   const stdConfig = getAQIStandardConfig(standard);
   const [displayAqi, setDisplayAqi] = useState(roundedAqi);
+  const displayAqiRef = useRef(roundedAqi);
 
   useEffect(() => {
-    const startVal = displayAqi;
+    const startVal = displayAqiRef.current;
     const endVal = roundedAqi;
     if (startVal === endVal) return;
 
@@ -45,6 +46,7 @@ export function AQIHeroEditorial({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) {
+      displayAqiRef.current = endVal;
       setDisplayAqi(endVal);
       return;
     }
@@ -56,7 +58,9 @@ export function AQIHeroEditorial({
     const tick = (now: number) => {
       const p = Math.min(1, (now - startTime) / durationMs);
       const eased = 1 - Math.pow(1 - p, 3);
-      setDisplayAqi(Math.round(startVal + (endVal - startVal) * eased));
+      const nextVal = Math.round(startVal + (endVal - startVal) * eased);
+      displayAqiRef.current = nextVal;
+      setDisplayAqi(nextVal);
       if (p < 1) {
         rafId = requestAnimationFrame(tick);
       }
@@ -64,7 +68,6 @@ export function AQIHeroEditorial({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roundedAqi]);
 
   const maxScale = stdConfig.maxScale;
@@ -115,8 +118,8 @@ export function AQIHeroEditorial({
     snapshot.weather.windSpeedKmh >= 15
       ? "Fresh breeze clearing air"
       : snapshot.weather.windSpeedKmh >= 7
-      ? "Gentle breeze dispersing"
-      : "Low wind trapping smog";
+        ? "Gentle breeze dispersing"
+        : "Low wind trapping smog";
 
   return (
     <section
@@ -223,7 +226,11 @@ export function AQIHeroEditorial({
         {/* 270-Degree Consumer Dial (+ Side-by-Side Explanation on Mobile so no empty half remains) */}
         <div className="relative flex items-center gap-4 sm:block shrink-0 w-full sm:w-auto">
           <div className="relative shrink-0 flex items-center justify-center">
-            <svg className="w-32 h-32 sm:w-36 sm:h-36 -rotate-[225deg]" viewBox="0 0 140 140" aria-hidden="true">
+            <svg
+              className="w-32 h-32 sm:w-36 sm:h-36 -rotate-[225deg]"
+              viewBox="0 0 140 140"
+              aria-hidden="true"
+            >
               <circle
                 cx="70"
                 cy="70"
@@ -283,7 +290,11 @@ export function AQIHeroEditorial({
               key={band.id}
               title={`${band.label} (${band.rangeLabel})`}
               className={`h-full flex-1 ${
-                idx === 0 ? "rounded-l-full" : idx === stdConfig.bands.length - 1 ? "rounded-r-full" : ""
+                idx === 0
+                  ? "rounded-l-full"
+                  : idx === stdConfig.bands.length - 1
+                    ? "rounded-r-full"
+                    : ""
               }`}
               style={{ backgroundColor: `${band.colorHex}cc` }}
             />

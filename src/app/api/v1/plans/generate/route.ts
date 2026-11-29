@@ -4,6 +4,7 @@ import { getEnvironmentalSnapshot } from "@/services/environment/normalizer";
 import { generateDailyPlan } from "@/services/planner/daily-planner-engine";
 import { explainDailyPlanWithGemini } from "@/services/ai/gemini-provider";
 import { LocationInfo, UserPreferences } from "@/types/environment";
+import { getErrorMessage } from "@/lib/errors";
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,8 +44,8 @@ export async function POST(req: NextRequest) {
         d.cookingFuel === "biomass"
           ? "Solid Fuel / Wood"
           : d.cookingFuel === "other"
-          ? "Other"
-          : "LPG / Induction",
+            ? "Other"
+            : "LPG / Induction",
       hasPurifier: d.hasPurifier ?? false,
       purifierRoomSizeSqm: d.purifierRoomSizeSqm ?? 18,
       morningWalkTime: d.morningWalkTime ?? "06:30 AM",
@@ -68,9 +69,9 @@ export async function POST(req: NextRequest) {
       provider: explained.provider,
       modelUsed: explained.modelUsed,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Failed to generate daily routine", message: error.message },
+      { error: "Failed to generate daily routine", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

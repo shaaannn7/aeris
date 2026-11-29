@@ -1,19 +1,23 @@
 export type AQIStandard = "CPCB" | "US" | "EU";
 
-export type AQICategory =
-  | "Good"
-  | "Satisfactory"
-  | "Moderate"
-  | "Poor"
-  | "Very Poor"
-  | "Severe"
-  | "Unhealthy for Sensitive Groups"
-  | "Unhealthy"
-  | "Very Unhealthy"
-  | "Hazardous";
+export const AQI_CATEGORIES = [
+  "Good",
+  "Satisfactory",
+  "Moderate",
+  "Poor",
+  "Very Poor",
+  "Severe",
+  "Unhealthy for Sensitive Groups",
+  "Unhealthy",
+  "Very Unhealthy",
+  "Hazardous",
+] as const;
+
+export type AQICategory = (typeof AQI_CATEGORIES)[number];
 
 export type AreaType = "near main road" | "residential" | "near industry";
-export type HealthFlag = "asthma_copd" | "heart_condition" | "pregnancy" | "elderly" | "young_child";
+export type HealthFlag =
+  "asthma_copd" | "heart_condition" | "pregnancy" | "elderly" | "young_child";
 export type BudgetLevel = "low" | "medium" | "high";
 export type HomeVentilationLevel = "Sealed / Low" | "Moderate Windows" | "Open Cross-Breeze";
 export type MaskType = "None" | "Cloth / Surgical" | "N95 / FFP2" | "N95 Kids + Adult";
@@ -197,7 +201,8 @@ export interface IndoorHackItem {
 }
 
 export interface WinterSmogAssessment {
-  severity: "Clear Dispersion" | "Mild Evening Haze" | "Elevated Urban Smog" | "Severe Smog Inversion";
+  severity:
+    "Clear Dispersion" | "Mild Evening Haze" | "Elevated Urban Smog" | "Severe Smog Inversion";
   isWinterSmogAlert: boolean;
   thermalExplanation: string;
   familyAdvisory: string;
@@ -261,7 +266,8 @@ export interface UserPreferences {
   hasPurifier?: boolean;
   purifierRoomSizeSqm?: number;
   masksOwned?: MaskType;
-  commuteType: "Metro / Train" | "Bus" | "Two-Wheeler" | "Car / Cab" | "Walking / Cycling" | "Remote Work";
+  commuteType:
+    "Metro / Train" | "Bus" | "Two-Wheeler" | "Car / Cab" | "Walking / Cycling" | "Remote Work";
   commuteDistanceKm?: number;
   morningWalkHabit?: boolean;
   morningWalkTime?: string;
@@ -280,7 +286,8 @@ export interface CommunityReport {
   id: string;
   societyCode: string;
   reporterName: string;
-  category: "Garbage Burning" | "Leaf Burning" | "Construction Dust" | "Diesel / Generator Plume" | "Other";
+  category:
+    "Garbage Burning" | "Leaf Burning" | "Construction Dust" | "Diesel / Generator Plume" | "Other";
   areaLabel: string;
   description: string;
   latOffset: number;

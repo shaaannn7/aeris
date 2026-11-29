@@ -13,7 +13,11 @@ interface RecommendedActionsPanelProps {
 }
 
 export function RecommendedActionsPanel({ snapshot }: RecommendedActionsPanelProps) {
-  const cpcbEquiv = toCpcbEquivalentAqi(snapshot.aqi, snapshot.aqiStandard, snapshot.pollutants.cpcb_aqi);
+  const cpcbEquiv = toCpcbEquivalentAqi(
+    snapshot.aqi,
+    snapshot.aqiStandard,
+    snapshot.pollutants.cpcb_aqi
+  );
   const ventAdvice = getVentilationAdvice(cpcbEquiv);
   const bestWindow = getBestWindow(snapshot);
   const isHighOrAbove = cpcbEquiv > 200;
@@ -25,8 +29,8 @@ export function RecommendedActionsPanel({ snapshot }: RecommendedActionsPanelPro
       title: isHighOrAbove
         ? "Seal windows & run purifier"
         : isModerateOrAbove
-        ? "Airing only in best window"
-        : "Fresh cross-breeze refresh",
+          ? "Airing only in best window"
+          : "Fresh cross-breeze refresh",
       detail: ventAdvice.shortAdvice,
     },
     {
@@ -40,7 +44,9 @@ export function RecommendedActionsPanel({ snapshot }: RecommendedActionsPanelPro
     },
     {
       icon: ShieldCheck,
-      title: isHighOrAbove ? "Fitted N95/FFP2 respirator required outside" : "Keep fitted mask ready",
+      title: isHighOrAbove
+        ? "Fitted N95/FFP2 respirator required outside"
+        : "Keep fitted mask ready",
       detail: isHighOrAbove
         ? "Cloth and surgical masks miss PM2.5. Pinch the nose bridge of a genuine N95 mask tightly."
         : `Useful near main roads, school pickup lanes, and evening traffic junctions (${Math.round(snapshot.weather.temperatureC)}°C).`,

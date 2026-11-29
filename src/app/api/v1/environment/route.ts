@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { EnvironmentQuerySchema } from "@/lib/validation/schemas";
 import { getEnvironmentalSnapshot } from "@/services/environment/normalizer";
 import { LocationInfo } from "@/types/environment";
+import { getErrorMessage } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -42,17 +43,13 @@ export async function GET(req: NextRequest) {
       longitude: parsed.data.lon,
     };
 
-    const snapshot = await getEnvironmentalSnapshot(
-      location,
-      parsed.data.standard,
-      forceFresh
-    );
+    const snapshot = await getEnvironmentalSnapshot(location, parsed.data.standard, forceFresh);
 
     return NextResponse.json(snapshot);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Environment API route error:", error);
     return NextResponse.json(
-      { error: "Failed to retrieve environmental data", message: error.message },
+      { error: "Failed to retrieve environmental data", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

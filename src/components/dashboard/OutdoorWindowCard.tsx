@@ -2,14 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Compass, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  Tooltip,
-  Cell,
-} from "recharts";
+import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip, Cell } from "recharts";
 import { EnvironmentalSnapshot } from "@/types/environment";
 import { evaluateOutdoorWindows } from "@/services/environment/outdoor-window-engine";
 import { liquidPointerProps } from "@/lib/ui/liquid-glass";
@@ -67,7 +60,9 @@ export function OutdoorWindowCard({ snapshot }: OutdoorWindowCardProps) {
             </div>
             <div>
               <h2 className="text-base font-semibold text-foreground">Best Time to Step Outside</h2>
-              <p className="text-xs text-foreground-muted">Pick your activity to spot fresher hours</p>
+              <p className="text-xs text-foreground-muted">
+                Pick your activity to spot fresher hours
+              </p>
             </div>
           </div>
 
@@ -138,7 +133,10 @@ export function OutdoorWindowCard({ snapshot }: OutdoorWindowCardProps) {
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-medium text-foreground-secondary">
                 {rec.allWindowsPoor ? (
-                  <AlertTriangle className="w-3.5 h-3.5 text-aeris-warning shrink-0" aria-hidden="true" />
+                  <AlertTriangle
+                    className="w-3.5 h-3.5 text-aeris-warning shrink-0"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
                 )}

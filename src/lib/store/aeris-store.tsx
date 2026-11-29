@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   AppLanguage,
   AQIStandard,
@@ -10,6 +18,8 @@ import {
   LocationInfo,
   UserPreferences,
 } from "@/types/environment";
+import { getErrorMessage } from "@/lib/errors";
+import { isValidDailyPlan } from "@/lib/validation/plan-guard";
 
 export const INDIAN_CITY_PRESETS: LocationInfo[] = [
   {
@@ -215,7 +225,8 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
         removeStorage("aeris_daily_plan");
       }
 
-      const savedLoc = schemaVersion === STORE_SCHEMA_VERSION ? localStorage.getItem("aeris_location") : null;
+      const savedLoc =
+        schemaVersion === STORE_SCHEMA_VERSION ? localStorage.getItem("aeris_location") : null;
       if (savedLoc) setLocationState(JSON.parse(savedLoc));
 
       const savedStd = localStorage.getItem("aeris_aqi_standard");
@@ -228,7 +239,8 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
         setLanguageState(savedLang);
       }
 
-      const savedUser = schemaVersion === STORE_SCHEMA_VERSION ? localStorage.getItem("aeris_user") : null;
+      const savedUser =
+        schemaVersion === STORE_SCHEMA_VERSION ? localStorage.getItem("aeris_user") : null;
       if (savedUser) {
         const mergedUser = { ...DEFAULT_USER, ...JSON.parse(savedUser) };
         userRef.current = mergedUser;
@@ -237,13 +249,8 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
 
       const savedPlan = localStorage.getItem("aeris_daily_plan");
       if (savedPlan) {
-        const parsedPlan = JSON.parse(savedPlan);
-        const isValidStructuredPlan =
-          parsedPlan &&
-          Array.isArray(parsedPlan.items) &&
-          parsedPlan.items.length > 0 &&
-          parsedPlan.items.every((it: any) => Boolean(it?.section && it?.activity));
-        if (isValidStructuredPlan) {
+        const parsedPlan: unknown = JSON.parse(savedPlan);
+        if (isValidDailyPlan(parsedPlan)) {
           dailyPlanRef.current = parsedPlan;
           setDailyPlanState(parsedPlan);
         } else {
@@ -458,10 +465,15 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
         if (forceFresh) {
           showToast(`Refreshed telemetry for ${location.name}`, { tone: "success" });
         }
-      } catch (err: any) {
-        if (err?.name === "AbortError" || requestId !== envRequestSeqRef.current) return;
+      } catch (err: unknown) {
+        if (
+          (err instanceof Error && err.name === "AbortError") ||
+          requestId !== envRequestSeqRef.current
+        ) {
+          return;
+        }
         console.error("Refresh environmental error:", err);
-        setEnvironmentError(err.message || "Couldn't load atmospheric telemetry");
+        setEnvironmentError(getErrorMessage(err, "Couldn't load atmospheric telemetry"));
         if (forceFresh) {
           showToast("Couldn't refresh atmospheric telemetry", { tone: "error" });
         }
@@ -533,11 +545,7 @@ export function AerisStoreProvider({ children }: { children: React.ReactNode }) 
     ]
   );
 
-  return (
-    <AerisStoreContext.Provider value={contextValue}>
-      {children}
-    </AerisStoreContext.Provider>
-  );
+  return <AerisStoreContext.Provider value={contextValue}>{children}</AerisStoreContext.Provider>;
 }
 
 export function useAerisStore(): AerisStoreContextType {

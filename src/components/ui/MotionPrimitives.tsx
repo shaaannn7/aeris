@@ -1,13 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  MotionConfig,
-  motion,
-  useScroll,
-  useSpring,
-  useReducedMotion,
-} from "framer-motion";
+import { MotionConfig, motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import { AERIS_DURATION, AERIS_EASE, AERIS_SPRINGS } from "@/lib/ui/motion-tokens";
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {

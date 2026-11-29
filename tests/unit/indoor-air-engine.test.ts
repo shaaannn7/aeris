@@ -42,7 +42,9 @@ describe("Indoor Air & CADR Engine", () => {
     );
 
     expect(guidance.optimalVentilationWindow).toBe("Do not open windows");
-    expect(guidance.ventilationWarning).toContain("CRITICAL: Outdoor AQI is currently in the Very Unhealthy/Hazardous range");
+    expect(guidance.ventilationWarning).toContain(
+      "CRITICAL: Outdoor AQI is currently in the Very Unhealthy/Hazardous range"
+    );
   });
 
   it("adds specific warnings for smoke and arterial roads", () => {

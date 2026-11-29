@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAerisStore, INDIAN_CITY_PRESETS } from "@/lib/store/aeris-store";
 import { LocationInfo } from "@/types/environment";
 import { liquidPointerProps } from "@/lib/ui/liquid-glass";
+import { getErrorMessage } from "@/lib/errors";
 
 interface LocationPickerModalProps {
   isOpen: boolean;
@@ -46,8 +47,8 @@ export function LocationPickerModal({ isOpen, onClose }: LocationPickerModalProp
       if (!data.results || data.results.length === 0) {
         setSearchError("No cities matched your search. Try another city or pick a preset below.");
       }
-    } catch (err: any) {
-      setSearchError(err.message || "Couldn't search cities right now");
+    } catch (err: unknown) {
+      setSearchError(getErrorMessage(err, "Couldn't search cities right now"));
     } finally {
       setIsSearching(false);
     }
@@ -105,7 +106,10 @@ export function LocationPickerModal({ isOpen, onClose }: LocationPickerModalProp
                 <label htmlFor="station-search-input" className="sr-only">
                   Search any Indian or global city
                 </label>
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted" aria-hidden="true" />
+                <Search
+                  className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted"
+                  aria-hidden="true"
+                />
                 <input
                   id="station-search-input"
                   name="city-search"
@@ -122,7 +126,11 @@ export function LocationPickerModal({ isOpen, onClose }: LocationPickerModalProp
                   disabled={isSearching || !query.trim()}
                   className="lg-btn lg-btn-prominent absolute right-1.5 top-1/2 -translate-y-1/2 px-4 min-h-[36px] rounded-full text-xs font-semibold disabled:opacity-50"
                 >
-                  {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-label="Searching" /> : <span>Find</span>}
+                  {isSearching ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-label="Searching" />
+                  ) : (
+                    <span>Find</span>
+                  )}
                 </button>
               </form>
 
@@ -152,7 +160,9 @@ export function LocationPickerModal({ isOpen, onClose }: LocationPickerModalProp
                         <div className="flex items-center gap-3 min-w-0">
                           <MapPin className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
                           <div className="min-w-0">
-                            <div className="text-sm font-medium text-foreground truncate">{item.name}</div>
+                            <div className="text-sm font-medium text-foreground truncate">
+                              {item.name}
+                            </div>
                             <div className="text-xs text-foreground-muted truncate">
                               {item.region ? `${item.region}, ` : ""}
                               {item.country}
@@ -183,10 +193,16 @@ export function LocationPickerModal({ isOpen, onClose }: LocationPickerModalProp
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="text-sm font-medium text-foreground truncate">{city.name}</div>
-                          <div className="text-xs text-foreground-muted truncate">{city.region}</div>
+                          <div className="text-sm font-medium text-foreground truncate">
+                            {city.name}
+                          </div>
+                          <div className="text-xs text-foreground-muted truncate">
+                            {city.region}
+                          </div>
                         </div>
-                        {isSelected && <Check className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />}
+                        {isSelected && (
+                          <Check className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                        )}
                       </button>
                     );
                   })}

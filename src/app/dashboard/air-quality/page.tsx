@@ -245,8 +245,8 @@ export default function AirQualityPage() {
                                 ratio > 2
                                   ? "bg-aeris-danger"
                                   : isOver
-                                  ? "bg-aeris-warning"
-                                  : "bg-accent"
+                                    ? "bg-aeris-warning"
+                                    : "bg-accent"
                               }`}
                             />
                             {/* WHO 1× guideline hairline marker */}

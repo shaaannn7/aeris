@@ -50,6 +50,17 @@ export interface OpenMeteoWeatherResponse {
   };
 }
 
+interface OpenMeteoGeocodeResult {
+  name: string;
+  admin1?: string;
+  admin2?: string;
+  country: string;
+  country_code?: string;
+  latitude: number;
+  longitude: number;
+  timezone?: string;
+}
+
 export async function searchLocations(query: string, count: number = 5): Promise<LocationInfo[]> {
   try {
     const url = new URL(GEOCODING_BASE_URL);
@@ -67,12 +78,12 @@ export async function searchLocations(query: string, count: number = 5): Promise
       throw new Error(`Geocoding HTTP ${res.status}: ${res.statusText}`);
     }
 
-    const data = await res.json();
+    const data = (await res.json()) as { results?: OpenMeteoGeocodeResult[] };
     if (!data.results || !Array.isArray(data.results)) {
       return [];
     }
 
-    return data.results.map((item: any) => ({
+    return data.results.map((item) => ({
       name: item.name,
       region: item.admin1 || item.admin2 || "",
       country: item.country,

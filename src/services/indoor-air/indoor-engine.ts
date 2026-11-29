@@ -77,13 +77,17 @@ export function getTailoredIndoorHacks(
     const scoreA =
       (outdoorAqi > 150 && a.smogPriority ? 3 : 0) +
       (!assessment.hasAirPurifier && a.id === "hack-corsi-rosenthal" ? 4 : 0) +
-      (assessment.roadProximity === "Near busy arterial road" && a.id === "hack-window-draft-seal" ? 3 : 0) +
+      (assessment.roadProximity === "Near busy arterial road" && a.id === "hack-window-draft-seal"
+        ? 3
+        : 0) +
       (assessment.indoorSmokeSources && a.id === "hack-smokeless-evenings" ? 4 : 0) +
       (assessment.roomType === "Kitchen" && a.id === "hack-kitchen-preexhaust" ? 4 : 0);
     const scoreB =
       (outdoorAqi > 150 && b.smogPriority ? 3 : 0) +
       (!assessment.hasAirPurifier && b.id === "hack-corsi-rosenthal" ? 4 : 0) +
-      (assessment.roadProximity === "Near busy arterial road" && b.id === "hack-window-draft-seal" ? 3 : 0) +
+      (assessment.roadProximity === "Near busy arterial road" && b.id === "hack-window-draft-seal"
+        ? 3
+        : 0) +
       (assessment.indoorSmokeSources && b.id === "hack-smokeless-evenings" ? 4 : 0) +
       (assessment.roomType === "Kitchen" && b.id === "hack-kitchen-preexhaust" ? 4 : 0);
     return scoreB - scoreA;
@@ -95,7 +99,8 @@ export function calculateIndoorGuidance(
   outdoorCpcbEquivalentAqi: number = 120,
   bestWindowLabel: string = "1:00 PM – 3:00 PM"
 ): IndoorGuidanceResult {
-  const roomVolumeM3 = Math.round(assessment.roomAreaSqMeters * assessment.ceilingHeightMeters * 10) / 10;
+  const roomVolumeM3 =
+    Math.round(assessment.roomAreaSqMeters * assessment.ceilingHeightMeters * 10) / 10;
 
   // Recommended CADR based on 5 Air Changes per Hour (ACH) for allergy/asthma relief
   // Formula: Room Volume (m3) * 5 ACH
@@ -110,8 +115,7 @@ export function calculateIndoorGuidance(
       "CRITICAL: Outdoor AQI is currently in the Very Unhealthy/Hazardous range (> 200 Poor/Very Poor/Severe). Keep windows closed, run purifier, seal gaps. Do not ventilate.";
   } else if (outdoorCpcbEquivalentAqi > 100) {
     optimalVentilationWindow = `${bestWindowLabel} (Brief airing only)`;
-    ventilationWarning =
-      `Brief airing only in the best window (${bestWindowLabel}); keep sensitive members inside. Seal street-facing frames outside peak afternoon dispersion.`;
+    ventilationWarning = `Brief airing only in the best window (${bestWindowLabel}); keep sensitive members inside. Seal street-facing frames outside peak afternoon dispersion.`;
   } else {
     optimalVentilationWindow = `${bestWindowLabel} (~15 min cross-breeze)`;
     ventilationWarning =

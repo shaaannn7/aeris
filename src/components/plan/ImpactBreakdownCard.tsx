@@ -75,7 +75,9 @@ export function ImpactBreakdownCard({
                     className="rounded-lg bg-white/[0.03] border border-white/[0.06] px-2.5 py-1.5"
                   >
                     <dt className="text-[11px] text-foreground-muted">{inp.label}</dt>
-                    <dd className="text-xs font-medium text-foreground tabular-nums">{inp.value}</dd>
+                    <dd className="text-xs font-medium text-foreground tabular-nums">
+                      {inp.value}
+                    </dd>
                   </div>
                 ))}
               </dl>

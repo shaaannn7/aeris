@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  AlertOctagon,
-  Bot,
-  Send,
-  ShieldAlert,
-  Sparkles,
-  User,
-} from "lucide-react";
+import { AlertOctagon, Bot, Send, ShieldAlert, Sparkles, User } from "lucide-react";
 import { useAerisStore } from "@/lib/store/aeris-store";
 import { getLocaleStrings } from "@/lib/i18n/strings";
 import { formatStandardName } from "@/services/environment/cpcb-aqi";
@@ -52,9 +45,7 @@ export default function AssistantPage() {
 
   useEffect(() => {
     setMessages((prev) =>
-      prev.length === 1 && prev[0].id === "welcome"
-        ? [{ ...prev[0], content: welcomeText }]
-        : prev
+      prev.length === 1 && prev[0].id === "welcome" ? [{ ...prev[0], content: welcomeText }] : prev
     );
   }, [welcomeText]);
   const [input, setInput] = useState("");
@@ -158,7 +149,11 @@ export default function AssistantPage() {
           </p>
         </div>
 
-        <div role="group" aria-label="Language" className="lg-glass-dock p-0.5 rounded-full inline-flex self-start">
+        <div
+          role="group"
+          aria-label="Language"
+          className="lg-glass-dock p-0.5 rounded-full inline-flex self-start"
+        >
           {(["en", "hi"] as const).map((lang) => (
             <button
               key={lang}
@@ -206,8 +201,8 @@ export default function AssistantPage() {
                 m.urgentMedicalCare
                   ? "bg-aeris-danger/20 border-aeris-danger text-aeris-danger"
                   : m.role === "user"
-                  ? "bg-white/[0.08] border-white/[0.15] text-foreground"
-                  : "bg-accent/15 border-accent/30 text-accent"
+                    ? "bg-white/[0.08] border-white/[0.15] text-foreground"
+                    : "bg-accent/15 border-accent/30 text-accent"
               }`}
             >
               {m.urgentMedicalCare ? (
@@ -224,8 +219,8 @@ export default function AssistantPage() {
                 m.urgentMedicalCare
                   ? "bg-aeris-danger/15 border-2 border-aeris-danger text-foreground"
                   : m.role === "user"
-                  ? "bg-accent text-background font-medium"
-                  : "bg-white/[0.04] border border-white/[0.08] text-foreground"
+                    ? "bg-accent text-background font-medium"
+                    : "bg-white/[0.04] border border-white/[0.08] text-foreground"
               }`}
             >
               {m.urgentMedicalCare && (
@@ -235,9 +230,7 @@ export default function AssistantPage() {
                 </div>
               )}
 
-              <div className="whitespace-pre-line">
-                {m.content.replace(/\*\*(.*?)\*\*/g, "$1")}
-              </div>
+              <div className="whitespace-pre-line">{m.content.replace(/\*\*(.*?)\*\*/g, "$1")}</div>
 
               {m.source && m.role === "assistant" && (
                 <div className="text-[11px] text-foreground-muted pt-1 border-t border-white/[0.06] flex items-center gap-1.5">

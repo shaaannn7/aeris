@@ -98,8 +98,8 @@ export default function LandingPage() {
 
               <p className="text-base sm:text-lg text-foreground-secondary leading-relaxed max-w-xl">
                 Built for families and neighbourhood RWAs facing urban air pollution—get GenAI
-                low-emission daily routines, budget-aware indoor hacks, and cleaner alternatives with
-                transparent calculations of your impact.
+                low-emission daily routines, budget-aware indoor hacks, and cleaner alternatives
+                with transparent calculations of your impact.
               </p>
 
               {/* Exactly ONE Primary Hero CTA + One Quiet Secondary Action */}
@@ -146,7 +146,10 @@ export default function LandingPage() {
         <HeroChatPreview />
 
         {/* Asymmetric Editorial Bento */}
-        <section id="your-day" className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <section
+          id="your-day"
+          className="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14"
+        >
           <div className="max-w-2xl space-y-2.5 mb-8">
             <span className="text-xs font-medium text-accent">
               Built for families &amp; housing societies
@@ -180,8 +183,8 @@ export default function LandingPage() {
                           Best Daytime Window Radar
                         </h3>
                         <p className="text-sm text-foreground-secondary leading-relaxed mt-1.5">
-                          Flags cold early-morning temperature inversions and highlights the cleanest
-                          daytime hours for school runs, errands, and gentle walks.
+                          Flags cold early-morning temperature inversions and highlights the
+                          cleanest daytime hours for school runs, errands, and gentle walks.
                         </p>
                       </SpatialLayer>
                     </div>
@@ -192,15 +195,15 @@ export default function LandingPage() {
                       <span className="text-[11px] text-foreground-secondary block">
                         Daytime dispersal window
                       </span>
-                      <span className="text-base font-semibold text-accent">
-                        Computed hourly
-                      </span>
+                      <span className="text-base font-semibold text-accent">Computed hourly</span>
                     </SpatialLayer>
                   </div>
 
                   <div className="atmosphere-well rounded-2xl p-4 grid grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-foreground-muted block text-[11px]">Early mornings</span>
+                      <span className="text-foreground-muted block text-[11px]">
+                        Early mornings
+                      </span>
                       <span className="font-semibold text-aeris-veryPoor">Inversion hazard</span>
                     </div>
                     <div>
@@ -231,8 +234,8 @@ export default function LandingPage() {
                         Budget Indoor Air Hacks
                       </h3>
                       <p className="text-sm text-foreground-secondary leading-relaxed mt-1.5">
-                        Wet-mopping protocols, DIY box-fan filters (Corsi-Rosenthal), kitchen exhaust
-                        timing, door gap seals, and exact room purifier CADR sizing.
+                        Wet-mopping protocols, DIY box-fan filters (Corsi-Rosenthal), kitchen
+                        exhaust timing, door gap seals, and exact room purifier CADR sizing.
                       </p>
                     </SpatialLayer>
                   </div>
@@ -338,9 +341,7 @@ export default function LandingPage() {
               <div className="relative max-w-xl mx-auto space-y-4">
                 <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
                   Wake up to{" "}
-                  <span className="font-serif italic font-normal text-accent">
-                    safer mornings.
-                  </span>
+                  <span className="font-serif italic font-normal text-accent">safer mornings.</span>
                 </h2>
                 <p className="text-sm sm:text-base text-foreground-secondary">
                   Personalize AERIS for your home, elders, children, and neighbourhood in under 60
@@ -387,13 +388,22 @@ export default function LandingPage() {
             <Link href="/dashboard" className="hover:text-foreground transition-colors py-2">
               Dashboard
             </Link>
-            <Link href="/dashboard/daily-plan" className="hover:text-foreground transition-colors py-2">
+            <Link
+              href="/dashboard/daily-plan"
+              className="hover:text-foreground transition-colors py-2"
+            >
               Daily Plan
             </Link>
-            <Link href="/dashboard/indoor-air" className="hover:text-foreground transition-colors py-2">
+            <Link
+              href="/dashboard/indoor-air"
+              className="hover:text-foreground transition-colors py-2"
+            >
               Indoor Hacks
             </Link>
-            <Link href="/dashboard/assistant" className="hover:text-foreground transition-colors py-2">
+            <Link
+              href="/dashboard/assistant"
+              className="hover:text-foreground transition-colors py-2"
+            >
               AI Coach
             </Link>
           </div>

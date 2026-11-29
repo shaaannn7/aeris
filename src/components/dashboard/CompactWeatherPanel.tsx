@@ -10,7 +10,7 @@ interface CompactWeatherPanelProps {
 
 function getCardinalDirection(deg: number): string {
   const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
 }
 
 export function CompactWeatherPanel({ weather }: CompactWeatherPanelProps) {
@@ -23,15 +23,15 @@ export function CompactWeatherPanel({ weather }: CompactWeatherPanelProps) {
     weather.relativeHumidity < 30
       ? "Crisp dry air"
       : weather.relativeHumidity < 60
-      ? "Balanced humidity"
-      : "Noticeably humid";
+        ? "Balanced humidity"
+        : "Noticeably humid";
 
   const breezeLabel =
     weather.windSpeedKmh >= 15
       ? "Steady fresh airflow"
       : weather.windSpeedKmh >= 6
-      ? "Gentle breeze"
-      : "Still & calm";
+        ? "Gentle breeze"
+        : "Still & calm";
 
   const cardinalWind = getCardinalDirection(weather.windDirectionDeg);
 
@@ -40,10 +40,10 @@ export function CompactWeatherPanel({ weather }: CompactWeatherPanelProps) {
       ? weather.uvIndex >= 8
         ? "Very high sun"
         : weather.uvIndex >= 5
-        ? "Moderate-high sun"
-        : weather.uvIndex >= 3
-        ? "Moderate sun"
-        : "Low sun intensity"
+          ? "Moderate-high sun"
+          : weather.uvIndex >= 3
+            ? "Moderate sun"
+            : "Low sun intensity"
       : null;
 
   const uvProgressPct =

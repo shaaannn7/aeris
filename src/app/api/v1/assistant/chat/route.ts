@@ -3,6 +3,8 @@ import { AssistantChatRequestSchema } from "@/lib/validation/schemas";
 import { askGeminiAssistant } from "@/services/ai/gemini-provider";
 import { EnvironmentalSnapshot, UserPreferences } from "@/types/environment";
 import { getCPCBBand } from "@/services/environment/cpcb-aqi";
+import { normalizeAQICategory } from "@/services/environment/aqi-standards";
+import { getErrorMessage } from "@/lib/errors";
 
 export async function POST(req: NextRequest) {
   try {
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
       provider: "Open-Meteo",
       aqi: fallbackAqi,
       aqiStandard: standard,
-      category: (ctx?.category as any) || band.label,
+      category: normalizeAQICategory(ctx?.category, band.label),
       dominantPollutant: ctx?.dominantPollutant || "PM2.5",
       pollutants: {
         pm2_5: { value: ctx?.pm2_5 ?? 165, unit: "µg/m³", displayName: "PM2.5" },
@@ -66,10 +68,10 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json(result);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Assistant chat error:", error);
     return NextResponse.json(
-      { error: "Assistant execution failed", message: error.message },
+      { error: "Assistant execution failed", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

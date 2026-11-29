@@ -351,7 +351,10 @@ export function fallbackAERISResponse(options: AssistantChatOptions): AssistantC
   const aqi = getAQIDetail(effectiveAqi, std);
   const outdoor = snapshot
     ? getBestWindow(snapshot)
-    : { suggestedWindow: "1:00 PM – 3:00 PM", reasoning: "Midday thermal dispersion improves airflow." };
+    : {
+        suggestedWindow: "1:00 PM – 3:00 PM",
+        reasoning: "Midday thermal dispersion improves airflow.",
+      };
   const ventilation = getVentilationAdvice(cpcbEquiv);
   const indoor = calculateIndoorGuidance(
     {
@@ -366,8 +369,8 @@ export function fallbackAERISResponse(options: AssistantChatOptions): AssistantC
         user.areaType === "near main road"
           ? "Near busy arterial road"
           : user.areaType === "near industry"
-          ? "Residential street"
-          : "Away from roads",
+            ? "Residential street"
+            : "Away from roads",
       indoorSmokeSources: false,
     },
     cpcbEquiv,
@@ -410,8 +413,8 @@ export function fallbackAERISResponse(options: AssistantChatOptions): AssistantC
           ? `आज बाहर क्रिकेट/दौड़ सुरक्षित नहीं है — **Shift workouts indoors**: **${locationName}** में ${stdName} **${effectiveAqi} (${aqi.label})** और PM2.5 **${pm25} µg/m³** है। तेज़ खेलने से साँस लेने की दर ~4.8 गुना बढ़ जाती है।`
           : `**Shift workouts indoors** today in **${locationName}**: ${stdName} is **${effectiveAqi} (${aqi.label})** with PM2.5 at **${pm25} µg/m³**. Vigorous cricket or running raises breathing volume ~4.8×, pulling heavy particulate load deep into developing or sensitive lungs.`
         : cpcbEquiv > 100
-        ? `**Shift workouts indoors** or stick to brief light activity only during **${outdoor.suggestedWindow}** in **${locationName}** (${stdName} **${effectiveAqi}**, **${aqi.label}**). Pull kids or sensitive members inside immediately if coughing starts.`
-        : `Conditions in **${locationName}** are **${aqi.label}** (${stdName} **${effectiveAqi}**). Your cleanest outdoor slot for cricket or running is **${outdoor.suggestedWindow}**.`;
+          ? `**Shift workouts indoors** or stick to brief light activity only during **${outdoor.suggestedWindow}** in **${locationName}** (${stdName} **${effectiveAqi}**, **${aqi.label}**). Pull kids or sensitive members inside immediately if coughing starts.`
+          : `Conditions in **${locationName}** are **${aqi.label}** (${stdName} **${effectiveAqi}**). Your cleanest outdoor slot for cricket or running is **${outdoor.suggestedWindow}**.`;
 
     return {
       reply: `${advice}\n\n• **Best window:** ${outdoor.suggestedWindow}\n• **Home rule:** ${ventilation.shortAdvice}\n• **Direct Impact:** Moving outdoor play or exercise into lower-PM2.5 indoor spaces or cleaner midday air cuts inhaled fine-particle dose by up to ~65% when outdoor smog peaks.`,

@@ -87,12 +87,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="lg-btn lg-btn-icon w-9 h-9 rounded-full flex items-center justify-center text-accent">
                 <Wind className="w-4 h-4" aria-hidden="true" />
               </div>
-              <span className="font-semibold tracking-tight text-base text-foreground">
-                AERIS
-              </span>
+              <span className="font-semibold tracking-tight text-base text-foreground">AERIS</span>
             </Link>
 
-            <span className="text-white/15 hidden md:inline" aria-hidden="true">/</span>
+            <span className="text-white/15 hidden md:inline" aria-hidden="true">
+              /
+            </span>
 
             <button
               type="button"
@@ -120,7 +120,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`lg-segment relative px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ${
-                    isActive ? "text-white font-semibold" : "text-foreground-secondary hover:text-white"
+                    isActive
+                      ? "text-white font-semibold"
+                      : "text-foreground-secondary hover:text-white"
                   }`}
                 >
                   {isActive && <MotionTabPill layoutId="desktop-nav-pill" />}
@@ -134,10 +136,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2 shrink-0">
             {snapshot && (
               <div className="flex md:hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full lg-glass-dock text-[11px] text-foreground-secondary tabular-nums">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"
+                  aria-hidden="true"
+                />
                 <span>{Math.round(snapshot.weather.temperatureC)}°C</span>
                 <span className="text-foreground-muted">•</span>
-                <span className="truncate max-w-[96px] sm:max-w-[120px]">{snapshot.weather.conditionDescription}</span>
+                <span className="truncate max-w-[96px] sm:max-w-[120px]">
+                  {snapshot.weather.conditionDescription}
+                </span>
               </div>
             )}
 
@@ -183,7 +190,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {...liquidPointerProps}
               aria-label="Profile & Settings"
               className={`hidden md:flex lg-btn w-9 h-9 rounded-full items-center justify-center text-xs font-semibold ${
-                pathname === "/dashboard/settings" ? "lg-btn-prominent" : "lg-btn-icon text-foreground"
+                pathname === "/dashboard/settings"
+                  ? "lg-btn-prominent"
+                  : "lg-btn-icon text-foreground"
               }`}
               title={`${user.name} — Settings`}
             >
@@ -253,7 +262,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
-                <div role="group" aria-label="AQI reporting standard" className="flex items-center gap-1.5">
+                <div
+                  role="group"
+                  aria-label="AQI reporting standard"
+                  className="flex items-center gap-1.5"
+                >
                   {(["CPCB", "US", "EU"] as const).map((std) => (
                     <button
                       key={std}

@@ -2,7 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { RefreshCw, AlertCircle, Wind, Home, Leaf, ArrowUpRight, Compass, ShieldCheck } from "lucide-react";
+import {
+  RefreshCw,
+  AlertCircle,
+  Wind,
+  Home,
+  Leaf,
+  ArrowUpRight,
+  Compass,
+  ShieldCheck,
+} from "lucide-react";
 import { useAerisStore } from "@/lib/store/aeris-store";
 import { liquidPointerProps } from "@/lib/ui/liquid-glass";
 import { RevealCard } from "@/components/ui/MotionPrimitives";
@@ -71,7 +80,9 @@ export default function DashboardOverviewPage() {
             className={`w-3.5 h-3.5 text-accent ${isLoadingEnvironment ? "animate-spin" : ""}`}
             aria-hidden="true"
           />
-          <span className="hidden sm:inline">{isLoadingEnvironment ? "Updating..." : "Refresh reading"}</span>
+          <span className="hidden sm:inline">
+            {isLoadingEnvironment ? "Updating..." : "Refresh reading"}
+          </span>
           <span className="sm:hidden">{isLoadingEnvironment ? "Updating..." : "Refresh"}</span>
         </button>
       </div>
@@ -104,7 +115,9 @@ export default function DashboardOverviewPage() {
                     <Compass className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[11px] text-foreground-muted block">Best outdoor window</span>
+                    <span className="text-[11px] text-foreground-muted block">
+                      Best outdoor window
+                    </span>
                     <span className="text-xs font-semibold text-foreground tabular-nums truncate block">
                       {bestWindow.suggestedWindow}
                     </span>
@@ -184,7 +197,9 @@ export default function DashboardOverviewPage() {
                   <div className="w-9 h-9 rounded-2xl bg-accent/12 border border-accent/25 flex items-center justify-center text-accent">
                     <Wind className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h2 className="text-base font-semibold text-foreground">What&apos;s in the Air</h2>
+                  <h2 className="text-base font-semibold text-foreground">
+                    What&apos;s in the Air
+                  </h2>
                   <p className="text-xs text-foreground-secondary leading-relaxed">
                     Explore PM2.5, ozone, CO, NO2, dust particles, and WHO health limits.
                   </p>
@@ -205,7 +220,9 @@ export default function DashboardOverviewPage() {
                   <div className="w-9 h-9 rounded-2xl bg-accent/12 border border-accent/25 flex items-center justify-center text-accent">
                     <Home className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h2 className="text-base font-semibold text-foreground">Home Air Care &amp; Hacks</h2>
+                  <h2 className="text-base font-semibold text-foreground">
+                    Home Air Care &amp; Hacks
+                  </h2>
                   <p className="text-xs text-foreground-secondary leading-relaxed">
                     Size purifier CADR, find low-cost DIY room hacks, and check safe window timing.
                   </p>
@@ -230,8 +247,8 @@ export default function DashboardOverviewPage() {
                     Family &amp; Community Impact
                   </h2>
                   <p className="text-xs text-foreground-secondary leading-relaxed tabular-nums">
-                    {totalSavedKgCO2e.toFixed(2)} kg CO₂e saved across {completedImpactActions.length}{" "}
-                    logged choices &amp; community swaps.
+                    {totalSavedKgCO2e.toFixed(2)} kg CO₂e saved across{" "}
+                    {completedImpactActions.length} logged choices &amp; community swaps.
                   </p>
                 </div>
                 <ArrowUpRight
