@@ -41,8 +41,11 @@ export const PlanGenerateRequestSchema = z.object({
   preferredStandard: z.enum(["CPCB", "US", "EU"]).optional().default("CPCB"),
 });
 
+export const MAX_CHAT_MESSAGE_LENGTH = 500;
+export const MAX_CHAT_HISTORY_ITEMS = 4;
+
 export const AssistantChatRequestSchema = z.object({
-  message: z.string().min(1).max(2000),
+  message: z.string().min(1).max(MAX_CHAT_MESSAGE_LENGTH),
   history: z
     .array(
       z.object({
@@ -51,7 +54,8 @@ export const AssistantChatRequestSchema = z.object({
       })
     )
     .optional()
-    .default([]),
+    .default([])
+    .transform((items) => items.slice(-MAX_CHAT_HISTORY_ITEMS)),
   userPreferences: z
     .object({
       city: z.string().optional(),

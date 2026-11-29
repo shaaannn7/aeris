@@ -322,9 +322,9 @@ export default function AirQualityPage() {
           <Sparkles className="w-4 h-4" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h2 className="text-sm font-semibold text-foreground">
             Indian AQI (CPCB) vs. US &amp; European Scales
-          </h3>
+          </h2>
           <p className="text-xs text-foreground-secondary leading-relaxed">
             India&apos;s Central Pollution Control Board (CPCB) National AQI classifies air across 6
             clear bands from 0–500 (Good, Satisfactory, Moderate, Poor, Very Poor, Severe) using the

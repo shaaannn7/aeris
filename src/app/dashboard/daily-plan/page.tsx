@@ -29,6 +29,7 @@ import { liquidPointerProps } from "@/lib/ui/liquid-glass";
 function DailyPlanSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your daily plan" className="space-y-6">
+      <h1 className="sr-only">Your Daily Plan</h1>
       <div className="space-y-2">
         <div className="h-4 w-48 rounded-full bg-white/[0.06] animate-pulse" />
         <div className="h-10 w-80 max-w-full rounded-2xl bg-white/[0.08] animate-pulse" />
@@ -71,6 +72,7 @@ export default function DailyPlanPage() {
 
   const [isAiRefining, setIsAiRefining] = useState(false);
   const [aiStatusTag, setAiStatusTag] = useState<"gemini" | "fallback">("fallback");
+  const [rateLimitMessage, setRateLimitMessage] = useState<string | null>(null);
   const attemptedKeyRef = useRef<string>("");
   const t = getLocaleStrings(language);
 
@@ -99,6 +101,7 @@ export default function DailyPlanPage() {
     async (manual = false) => {
       if (!snapshot) return;
       setIsAiRefining(true);
+      setRateLimitMessage(null);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 2500);
       try {
@@ -127,6 +130,19 @@ export default function DailyPlanPage() {
             priorities: user.environmentalPriorities,
           }),
         });
+        if (res.status === 429) {
+          const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+          const friendly =
+            errBody.error ||
+            "Too many daily plan refreshes right now. Please wait a minute before regenerating again.";
+          setAiStatusTag("fallback");
+          setRateLimitMessage(friendly);
+          if (computedPlan) {
+            setDailyPlan(computedPlan);
+          }
+          showToast(friendly, { tone: "info" });
+          return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const aiPlan: unknown = await res.json();
         if (isValidDailyPlan(aiPlan)) {
@@ -395,6 +411,16 @@ export default function DailyPlanPage() {
         <ShieldAlert className="w-4 h-4 text-amber-200 shrink-0 mt-0.5" aria-hidden="true" />
         <span>{t.disclaimerShort}</span>
       </div>
+
+      {rateLimitMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-accent/30 bg-accent/10 px-4 py-3 text-xs text-foreground"
+        >
+          {rateLimitMessage}
+        </div>
+      )}
 
       {/* Grouped Sections A, B, C */}
       {sections.map((sec) => {

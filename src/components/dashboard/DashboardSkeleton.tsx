@@ -5,6 +5,7 @@ import React from "react";
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6 animate-pulse" aria-label="Loading air quality overview">
+      <h1 className="sr-only">Today&apos;s Air Quality</h1>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2">
           <div className="h-4 w-32 rounded-full skeleton-block" />

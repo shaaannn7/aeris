@@ -18,11 +18,13 @@ import { SpatialCard3D, SpatialLayer } from "@/components/ui/Spatial3D";
 import { HeroInteractiveCard } from "@/components/landing/HeroInteractiveCard";
 import { HeroChatPreview } from "@/components/landing/HeroChatPreview";
 import { HowItWorksShowcase } from "@/components/landing/HowItWorksShowcase";
+import { SkipToMainLink } from "@/components/ui/SkipToMainLink";
 
 export default function LandingPage() {
   return (
     <div className="min-h-dvh bg-background bg-sky-horizon text-foreground flex flex-col">
       <AtmosphericScrollProgress />
+      <SkipToMainLink />
 
       {/* Header: Brand + Section Links + Sign in + One Primary Action */}
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-background/80 backdrop-blur-2xl">
@@ -77,7 +79,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* Hero Split Section */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-14 lg:pt-16 pb-12 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">

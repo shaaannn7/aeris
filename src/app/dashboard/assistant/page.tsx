@@ -8,6 +8,7 @@ import { formatStandardName } from "@/services/environment/cpcb-aqi";
 import { getAQIDetail } from "@/services/environment/aqi-standards";
 import { containsUrgentSymptoms } from "@/services/ai/plan-schema";
 import { liquidPointerProps } from "@/lib/ui/liquid-glass";
+import { MAX_CHAT_HISTORY_ITEMS, MAX_CHAT_MESSAGE_LENGTH } from "@/lib/validation/schemas";
 
 interface ChatMessage {
   id: string;
@@ -25,7 +26,8 @@ const STARTER_QUESTIONS = [
 ];
 
 export default function AssistantPage() {
-  const { snapshot, user, location, aqiStandard, language, setLanguage } = useAerisStore();
+  const { snapshot, user, location, aqiStandard, language, setLanguage, showToast } =
+    useAerisStore();
   const t = getLocaleStrings(language);
 
   const currentRoundedAqi = Math.round(snapshot?.aqi ?? 336);
@@ -57,7 +59,7 @@ export default function AssistantPage() {
   }, [messages.length, isSending]);
 
   const sendMessage = async (text: string) => {
-    const clean = text.trim();
+    const clean = text.trim().slice(0, MAX_CHAT_MESSAGE_LENGTH);
     if (!clean || isSending) return;
 
     const userMsg: ChatMessage = {
@@ -79,7 +81,9 @@ export default function AssistantPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: clean,
-          history: messages.slice(-4).map((m) => ({ role: m.role, content: m.content })),
+          history: messages
+            .slice(-MAX_CHAT_HISTORY_ITEMS)
+            .map((m) => ({ role: m.role, content: m.content })),
           environmentalContext: snapshot
             ? {
                 city: location.name,
@@ -102,7 +106,35 @@ export default function AssistantPage() {
         }),
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as {
+        reply?: string;
+        source?: string;
+        urgentMedicalCare?: boolean;
+        error?: string;
+        message?: string;
+      };
+
+      if (!res.ok) {
+        const friendlyError =
+          data.error ||
+          data.message ||
+          "Unable to reach AERIS Coach right now. Please wait a moment and try again.";
+        showToast(friendlyError, { tone: "info" });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `limit-${Date.now()}`,
+            role: "assistant",
+            content: urgentDetected
+              ? `${t.emergencySymptomNotice}\n\n${friendlyError}`
+              : friendlyError,
+            source: res.status === 429 ? "Rate Limit Notice" : "AERIS Coach",
+            urgentMedicalCare: urgentDetected,
+          },
+        ]);
+        return;
+      }
+
       setMessages((prev) => [
         ...prev,
         {
@@ -190,7 +222,14 @@ export default function AssistantPage() {
       </div>
 
       {/* Chat Log */}
-      <div className="atmosphere-card rounded-3xl p-4 sm:p-6 flex flex-col gap-4 min-h-[300px] sm:min-h-[380px] max-h-[50dvh] sm:max-h-[58dvh] overflow-y-auto overscroll-contain">
+      <div
+        role="log"
+        aria-label="AERIS AI Coach conversation"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-busy={isSending}
+        className="atmosphere-card rounded-3xl p-4 sm:p-6 flex flex-col gap-4 min-h-[300px] sm:min-h-[380px] max-h-[50dvh] sm:max-h-[58dvh] overflow-y-auto overscroll-contain"
+      >
         {messages.map((m) => (
           <div
             key={m.id}
@@ -265,6 +304,8 @@ export default function AssistantPage() {
         <input
           id="assistant-input"
           type="text"
+          maxLength={MAX_CHAT_MESSAGE_LENGTH}
+          aria-describedby="assistant-input-hint"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onFocus={(e) => {
@@ -276,11 +317,14 @@ export default function AssistantPage() {
           placeholder="Ask about kids' cricket, indoor hacks, masks, or symptoms..."
           className="flex-1 min-w-0 min-h-[48px] rounded-full bg-white/[0.05] border border-white/[0.12] px-5 text-sm text-foreground placeholder:text-foreground-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
+        <span id="assistant-input-hint" className="sr-only">
+          Maximum {MAX_CHAT_MESSAGE_LENGTH} characters
+        </span>
         <button
           type="submit"
           disabled={isSending || !input.trim()}
           {...liquidPointerProps}
-          aria-label="Send question"
+          aria-label="Ask question"
           className="lg-btn lg-btn-prominent min-w-[48px] min-h-[48px] px-5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45 shrink-0"
         >
           <Send className="w-4 h-4" aria-hidden="true" />

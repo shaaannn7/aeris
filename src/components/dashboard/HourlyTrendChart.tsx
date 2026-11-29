@@ -92,6 +92,16 @@ export function HourlyTrendChart({ hourlyData, standard }: HourlyTrendChartProps
     pm10: { label: "PM10 Coarse Dust", unit: "µg/m³" },
   };
 
+  const currentMetricVal = chartData[0]?.[metric];
+  const minMetricVal =
+    chartData.length > 0
+      ? chartData.reduce((min, pt) => Math.min(min, pt[metric]), currentMetricVal ?? 0)
+      : 0;
+  const chartSummary =
+    chartData.length > 0
+      ? `${metricMeta[metric].label} ${horizonHours}-hour forecast: ${currentMetricVal} ${metricMeta[metric].unit} now, lowest ${minMetricVal} ${metricMeta[metric].unit} (${bestWindowText}).`
+      : `${metricMeta[metric].label} forecast unavailable.`;
+
   return (
     <section
       aria-label="Hourly air quality forecast"
@@ -178,7 +188,8 @@ export function HourlyTrendChart({ hourlyData, standard }: HourlyTrendChartProps
         </span>
       </div>
 
-      <div className="w-full h-56 sm:h-64 min-w-0">
+      <div role="img" aria-label={chartSummary} className="w-full h-56 sm:h-64 min-w-0">
+        <p className="sr-only">{chartSummary}</p>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
             <defs>

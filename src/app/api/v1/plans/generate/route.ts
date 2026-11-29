@@ -5,9 +5,17 @@ import { generateDailyPlan } from "@/services/planner/daily-planner-engine";
 import { explainDailyPlanWithGemini } from "@/services/ai/gemini-provider";
 import { LocationInfo, UserPreferences } from "@/types/environment";
 import { getErrorMessage } from "@/lib/errors";
+import { enforceIpRateLimit, planRateLimiter } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimitedResponse = enforceIpRateLimit(
+      planRateLimiter,
+      req,
+      "Too many daily plan refreshes right now. Please wait a minute before regenerating again."
+    );
+    if (rateLimitedResponse) return rateLimitedResponse;
+
     const body = await req.json();
     const parsed = PlanGenerateRequestSchema.safeParse(body);
 

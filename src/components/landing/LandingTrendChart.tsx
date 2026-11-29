@@ -74,8 +74,15 @@ export function LandingTrendChart({
 
   if (data.length === 0) return null;
 
+  const nowAqi = data[0].aqi;
+  const lowestPoint = data.reduce((best, pt) => (pt.aqi < best.aqi ? pt : best), data[0]);
+  const windowSuffix =
+    startTimeLabel && endTimeLabel ? ` at ${startTimeLabel}–${endTimeLabel}` : "";
+  const chartSummary = `AQI forecast: ${nowAqi} now, lowest ${lowestPoint.aqi}${windowSuffix}.`;
+
   return (
-    <div className="h-[132px] w-full min-w-0">
+    <div role="img" aria-label={chartSummary} className="h-[132px] w-full min-w-0">
+      <p className="sr-only">{chartSummary}</p>
       <ResponsiveContainer width="100%" height={128}>
         <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
           <defs>

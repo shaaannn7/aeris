@@ -185,7 +185,7 @@ export function TabBar({
         onClick={() => onOpenSheet("family")}
         aria-expanded={activeSheet === "family"}
         aria-controls="mobile-family-sheet"
-        aria-label={`Family profile for ${userName}, status ${currentFamilyStatus}. Open family card`}
+        aria-label={`${userInitials} — Family profile for ${userName}, status ${currentFamilyStatus}. Open family card`}
         className={`shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-xs font-semibold relative focus:outline-none focus-visible:ring-2 focus-visible:ring-accent border ${
           pathname === "/dashboard/settings"
             ? "bg-accent/20 border-accent/55 text-[#b6f8d7]"

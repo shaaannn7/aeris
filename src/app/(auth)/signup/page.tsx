@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Wind, ArrowRight, ArrowLeft } from "lucide-react";
 import { useAerisStore } from "@/lib/store/aeris-store";
 import { liquidPointerProps } from "@/lib/ui/liquid-glass";
+import { SkipToMainLink } from "@/components/ui/SkipToMainLink";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export default function SignupPage() {
 
   return (
     <div className="relative overflow-x-clip min-h-dvh bg-background bg-sky-horizon text-foreground flex flex-col justify-between p-4 sm:p-8">
+      <SkipToMainLink />
       <div
         aria-hidden="true"
         className="aurora-drift pointer-events-none fixed left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[340px] rounded-full bg-accent/10 blur-[110px]"
@@ -46,7 +48,11 @@ export default function SignupPage() {
         </Link>
       </header>
 
-      <main className="w-full max-w-md mx-auto my-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="w-full max-w-md mx-auto my-10 focus:outline-none"
+      >
         <div className="atmosphere-card rounded-3xl p-7 sm:p-9 space-y-6">
           <div className="space-y-2 text-center">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">

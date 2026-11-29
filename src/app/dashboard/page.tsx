@@ -73,7 +73,9 @@ export default function DashboardOverviewPage() {
           {...liquidPointerProps}
           onClick={() => refreshEnvironmentalData(true)}
           disabled={isLoadingEnvironment}
-          aria-label="Refresh live city data"
+          aria-label={
+            isLoadingEnvironment ? "Updating... live city data" : "Refresh reading — live city data"
+          }
           className="lg-btn lg-btn-glass inline-flex items-center gap-2 px-3.5 sm:px-4 min-h-[44px] sm:min-h-[40px] rounded-full text-xs font-medium disabled:opacity-50 shrink-0"
         >
           <RefreshCw

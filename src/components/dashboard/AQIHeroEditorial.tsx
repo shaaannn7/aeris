@@ -300,6 +300,7 @@ export function AQIHeroEditorial({
             />
           ))}
           <div
+            role="img"
             aria-label={`Current AQI marker at ${roundedAqi}`}
             className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-background shadow-md transition-[left] duration-500"
             style={{ left: `${spectrumPos}%` }}
