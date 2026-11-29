@@ -176,7 +176,60 @@ describe("Unit Coverage: Environment, Calculators, Planners, and Lib Utilities",
         windSpeedKmh: 8,
       },
     });
-    expect(assessWinterSmogAndCommunity(poorSnap).severity).toBeTruthy();
+    expect(assessWinterSmogAndCommunity(poorSnap).severity).toBe("Severe Smog Inversion");
+
+    const elevatedSnap = makeCustomSnapshot({
+      aqi: 140,
+      pollutants: {
+        ...severeColdSnap.pollutants,
+        cpcb_aqi: 140,
+        pm2_5: { value: 65, unit: "µg/m³", displayName: "PM2.5" },
+      },
+      weather: {
+        ...severeColdSnap.weather,
+        temperatureC: 20,
+        relativeHumidity: 60,
+        windSpeedKmh: 9,
+      },
+    });
+    expect(
+      assessWinterSmogAndCommunity(elevatedSnap, {
+        householdFocus: "Family with Children",
+        householdSize: 1,
+      }).severity
+    ).toBe("Elevated Urban Smog");
+
+    const mildHazeSnap = makeCustomSnapshot({
+      aqi: 88,
+      pollutants: {
+        ...severeColdSnap.pollutants,
+        cpcb_aqi: 88,
+        pm2_5: { value: 38, unit: "µg/m³", displayName: "PM2.5" },
+      },
+      weather: {
+        ...severeColdSnap.weather,
+        temperatureC: 17,
+        relativeHumidity: 70,
+        windSpeedKmh: 5,
+      },
+    });
+    const hubMild = assessWinterSmogAndCommunity(mildHazeSnap, {
+      householdFocus: "Neighborhood / Community Hub",
+      householdSize: 1,
+    });
+    expect(hubMild.severity).toBe("Mild Evening Haze");
+    expect(hubMild.familyAdvisory).toContain("carpool");
+
+    const generalMild = assessWinterSmogAndCommunity(mildHazeSnap, {
+      householdFocus: "General Household",
+      householdSize: 3,
+    });
+    expect(generalMild.isWinterSmogAlert).toBe(false);
+    expect(
+      assessWinterSmogAndCommunity(cleanWindySnap, {
+        householdFocus: "Seniors & Respiratory Care",
+      }).familyAdvisory
+    ).toMatch(/Gentle outdoor strolls/i);
   });
 
   it("covers Impact Calculators across commute modes, breathing rates, zero/flat cases, and purifier clamps", () => {
@@ -691,10 +744,26 @@ describe("Unit Coverage: Environment, Calculators, Planners, and Lib Utilities",
 
     expect(getLocaleStrings("en").nav.today).toBe("Today");
     expect(getLocaleStrings("hi").nav.today).toBe("आज");
+    expect(getLocaleStrings("unknown" as "en").nav.today).toBe("Today");
 
     expect(typeof isSupabaseConfigured).toBe("boolean");
     if (!isSupabaseConfigured) {
       expect(supabase).toBeNull();
     }
+
+    // Exercise configured supabase client branch with isolated module reload
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example-aeris.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test";
+    vi.resetModules();
+    const configuredMod = await import("@/lib/supabase/client");
+    expect(configuredMod.isSupabaseConfigured).toBe(true);
+    expect(configuredMod.supabase).not.toBeNull();
+    if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    if (prevKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevKey;
+    vi.resetModules();
   });
 });

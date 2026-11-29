@@ -116,6 +116,84 @@ describe("Store Actions & UI Utilities", () => {
       await latestStore.refreshEnvironmentalData(true);
     });
     expect(screen.getByTestId("loc-name").textContent).toBe("Jaipur");
+
+    // Edge cases: nonexistent action removal, setDailyPlan(null), toggle on null plan, network rejection
+    fetchSpy.mockRejectedValueOnce(new Error("Offline network"));
+    await act(async () => {
+      latestStore.removeImpactAction("does-not-exist");
+      latestStore.setDailyPlan(null);
+      latestStore.togglePlanItemCompleted("missing-id");
+      await latestStore.refreshEnvironmentalData(false);
+    });
+    expect(latestStore.dailyPlan).toBeNull();
+    expect(latestStore.environmentError).toBe("Offline network");
+  });
+
+  it("hydrates persisted localStorage state and handles corrupt stored JSON safely", async () => {
+    const snap = generateRealisticDemoSnapshot(INDIAN_CITY_PRESETS[2], "EU");
+    const plan = generateDailyPlan(snap, { language: "hi" });
+    vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => snap,
+    } as Response);
+
+    localStorage.setItem("aeris_store_version", "aeris_v4_cpcb");
+    localStorage.setItem("aeris_location", JSON.stringify(INDIAN_CITY_PRESETS[2]));
+    localStorage.setItem("aeris_aqi_standard", "EU");
+    localStorage.setItem("aeris_language", "hi");
+    localStorage.setItem(
+      "aeris_user",
+      JSON.stringify({ name: "Priya Nair", householdSize: 2, city: "Mumbai" })
+    );
+    localStorage.setItem("aeris_daily_plan", JSON.stringify(plan));
+    localStorage.setItem(
+      "aeris_impact_actions",
+      JSON.stringify([
+        {
+          id: "imp-1",
+          actionId: "act-1",
+          title: "Solar shift",
+          category: "Energy",
+          quantity: 3,
+          unit: "hr",
+          savedKgCO2e: 1.2,
+          completedAt: new Date().toISOString(),
+        },
+      ])
+    );
+
+    let hydratedStore!: ReturnType<typeof useAerisStore>;
+    const { unmount } = render(
+      <AerisStoreProvider>
+        <StoreHarness
+          onReady={(s) => {
+            hydratedStore = s;
+          }}
+        />
+      </AerisStoreProvider>
+    );
+
+    await waitFor(() => {
+      expect(hydratedStore.snapshot).not.toBeNull();
+    });
+    expect(screen.getByTestId("loc-name").textContent).toBe("Mumbai");
+    expect(screen.getByTestId("std").textContent).toBe("EU");
+    expect(screen.getByTestId("lang").textContent).toBe("hi");
+    expect(hydratedStore.user.name).toBe("Priya Nair");
+    expect(hydratedStore.dailyPlan?.id).toBe(plan.id);
+    unmount();
+
+    // Corrupt localStorage JSON should safely fall back without crashing
+    localStorage.setItem("aeris_daily_plan", "{invalid-json");
+    render(
+      <AerisStoreProvider>
+        <StoreHarness onReady={() => {}} />
+      </AerisStoreProvider>
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("loc-name")).toBeInTheDocument();
+    });
   });
 
   it("updates liquid-glass CSS coordinates on mouse pointer moves and ignores non-mouse/zero-rect targets", () => {

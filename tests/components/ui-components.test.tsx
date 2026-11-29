@@ -6,9 +6,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 import { AQIHeroEditorial } from "@/components/dashboard/AQIHeroEditorial";
 import { MobileExpandableTabBar } from "@/components/layout/MobileExpandableTabBar";
+import { TabBar } from "@/components/layout/mobile-tab-bar/TabBar";
 import DailyPlanPage from "@/app/dashboard/daily-plan/page";
 import AssistantPage from "@/app/dashboard/assistant/page";
 import { AerisStoreProvider } from "@/lib/store/aeris-store";
+import { getLocaleStrings } from "@/lib/i18n/strings";
 import { NextRequest } from "next/server";
 import { POST as chatPost } from "@/app/api/v1/assistant/chat/route";
 import { chatRateLimiter } from "@/lib/rate-limit";
@@ -229,6 +231,73 @@ describe("UI Components — Accessibility, Safety & Core Interactions", () => {
     expect(screen.getByRole("button", { name: /Open family card/i })).toHaveAttribute(
       "aria-expanded",
       "false"
+    );
+
+    // Explicitly assert TabBar reflects aria-expanded="true" when activeSheet is "city" or "family"
+    cleanup();
+    const cityRef = React.createRef<HTMLButtonElement>();
+    const moreRef = React.createRef<HTMLButtonElement>();
+    const familyRef = React.createRef<HTMLButtonElement>();
+    const { rerender } = render(
+      <TabBar
+        pathname="/dashboard"
+        locationName="New Delhi"
+        stdName="Indian AQI (CPCB)"
+        roundedAqi={336}
+        aqiDetail={getAQIDetail(336, "CPCB")}
+        userName="Arun Sharma"
+        userInitials="AS"
+        currentFamilyStatus="Everyone home"
+        activeSheet="city"
+        isMoreRouteActive={false}
+        dockHiddenForKeyboard={false}
+        prefersReducedMotion={true}
+        primaryTabs={[]}
+        t={getLocaleStrings("en")}
+        cityTriggerRef={cityRef}
+        moreTriggerRef={moreRef}
+        familyTriggerRef={familyRef}
+        onOpenSheet={vi.fn()}
+      />
+    );
+    expect(screen.getByRole("button", { name: /Open city and AQI card/i })).toHaveAttribute(
+      "aria-expanded",
+      "true"
+    );
+    expect(screen.getByRole("button", { name: /Open family card/i })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+    rerender(
+      <TabBar
+        pathname="/dashboard/settings"
+        locationName="New Delhi"
+        stdName="Indian AQI (CPCB)"
+        roundedAqi={336}
+        aqiDetail={getAQIDetail(336, "CPCB")}
+        userName="Arun Sharma"
+        userInitials="AS"
+        currentFamilyStatus="Everyone home"
+        activeSheet="family"
+        isMoreRouteActive={true}
+        dockHiddenForKeyboard={true}
+        prefersReducedMotion={false}
+        primaryTabs={[]}
+        t={getLocaleStrings("en")}
+        cityTriggerRef={cityRef}
+        moreTriggerRef={moreRef}
+        familyTriggerRef={familyRef}
+        onOpenSheet={vi.fn()}
+      />
+    );
+    expect(screen.getByRole("button", { name: /Open city and AQI card/i })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    expect(screen.getByRole("button", { name: /Open family card/i })).toHaveAttribute(
+      "aria-expanded",
+      "true"
     );
   });
 
