@@ -79,12 +79,14 @@ export function generateRealisticDemoSnapshot(
       (hourOfDay >= 6 && hourOfDay <= 9) || (hourOfDay >= 20 && hourOfDay <= 23)
         ? 1.18
         : hourOfDay >= 13 && hourOfDay <= 16
-        ? 0.66
-        : hourOfDay >= 10 && hourOfDay <= 12
-        ? 0.85
-        : 1.02;
+          ? 0.66
+          : hourOfDay >= 10 && hourOfDay <= 12
+            ? 0.85
+            : 1.02;
 
-    const pm2_5 = Math.round((baselinePm25 * diurnalFactor + ((hourOfDay + Math.abs(offset)) % 3) * 2.2) * 10) / 10;
+    const pm2_5 =
+      Math.round((baselinePm25 * diurnalFactor + ((hourOfDay + Math.abs(offset)) % 3) * 2.2) * 10) /
+      10;
     const pm10 = Math.round((pm2_5 * 1.72 + 12) * 10) / 10;
     const no2 = Math.round((isDelhiNCR ? 64 : 34) * diurnalFactor * 10) / 10;
     const o3 = Math.round((hourOfDay >= 12 && hourOfDay <= 16 ? 56 : 26) * 10) / 10;
@@ -121,9 +123,8 @@ export function generateRealisticDemoSnapshot(
       Math.min(92, Math.max(38, (isDelhiNCR ? 68 : 56) - tempOffset * 3.2))
     );
     const windSpeed =
-      Math.round(
-        Math.max(2, baselineWind + (hourOfDay >= 13 && hourOfDay <= 16 ? 4 : -1)) * 10
-      ) / 10;
+      Math.round(Math.max(2, baselineWind + (hourOfDay >= 13 && hourOfDay <= 16 ? 4 : -1)) * 10) /
+      10;
 
     hourlyForecast.push({
       time: timeDate.toISOString(),
@@ -149,10 +150,10 @@ export function generateRealisticDemoSnapshot(
   const currentSlot = hourlyForecast[0];
   const aqiValue = Math.round(
     standard === "CPCB"
-      ? currentSlot.cpcbAqi ?? 360
+      ? (currentSlot.cpcbAqi ?? 360)
       : standard === "US"
-      ? currentSlot.usAqi
-      : currentSlot.europeanAqi
+        ? currentSlot.usAqi
+        : currentSlot.europeanAqi
   );
   const categoryDetail = getAQIDetail(aqiValue, standard);
 
@@ -183,10 +184,10 @@ export function generateRealisticDemoSnapshot(
   const baseWeatherDesc = isDelhiNCR
     ? "Dense smog, low wind"
     : isCoastal
-    ? "Humid coastal haze"
-    : isBengaluru
-    ? "Mild winter breeze"
-    : "Winter mist & street haze";
+      ? "Humid coastal haze"
+      : isBengaluru
+        ? "Mild winter breeze"
+        : "Winter mist & street haze";
   const isHazy = (currentSlot.cpcbAqi ?? 0) > 100 || currentSlot.pm2_5 > 60;
   const conditionDescription =
     isHazy && !/smog|haze/i.test(baseWeatherDesc)
@@ -318,7 +319,8 @@ export async function getEnvironmentalSnapshot(
   }
 
   const firstSlot = hourlyForecast[0];
-  const curPm25 = firstSlot?.pm2_5 ?? Math.round((airRes.hourly.pm2_5[currentIndex] ?? 25) * 10) / 10;
+  const curPm25 =
+    firstSlot?.pm2_5 ?? Math.round((airRes.hourly.pm2_5[currentIndex] ?? 25) * 10) / 10;
   const curPm10 = firstSlot?.pm10 ?? Math.round((airRes.hourly.pm10[currentIndex] ?? 45) * 10) / 10;
   const curCO = airRes.hourly.carbon_monoxide[currentIndex] ?? 380;
   const curNO2 = airRes.hourly.nitrogen_dioxide[currentIndex] ?? 28;
@@ -327,13 +329,18 @@ export async function getEnvironmentalSnapshot(
 
   const curCPCB = computeCPCBSeriesPointAqi(airSeriesInputs, currentIndex);
 
-  const currentUsAqi = firstSlot?.usAqi ?? Math.round(airRes.hourly.us_aqi?.[currentIndex] ?? curPm25 * 2.5);
+  const currentUsAqi =
+    firstSlot?.usAqi ?? Math.round(airRes.hourly.us_aqi?.[currentIndex] ?? curPm25 * 2.5);
   const currentEuAqi =
     firstSlot?.europeanAqi ??
     Math.round(airRes.hourly.european_aqi?.[currentIndex] ?? Math.min(100, curPm25 * 0.9));
 
   const resolvedAqi = Math.round(
-    standard === "CPCB" ? (firstSlot?.cpcbAqi ?? curCPCB.aqi) : standard === "US" ? currentUsAqi : currentEuAqi
+    standard === "CPCB"
+      ? (firstSlot?.cpcbAqi ?? curCPCB.aqi)
+      : standard === "US"
+        ? currentUsAqi
+        : currentEuAqi
   );
   const categoryDetail = getAQIDetail(resolvedAqi, standard);
 
@@ -360,7 +367,7 @@ export async function getEnvironmentalSnapshot(
     temperatureC: weatherRes?.current?.temperature_2m ?? 22,
     apparentTemperatureC: weatherRes?.current?.apparent_temperature,
     surfacePressureHpa: weatherRes?.current?.surface_pressure,
-    uvIndex: weatherRes?.current?.uv_index ?? (curUvAq ?? undefined),
+    uvIndex: weatherRes?.current?.uv_index ?? curUvAq ?? undefined,
     relativeHumidity: weatherRes?.current?.relative_humidity_2m ?? 58,
     precipitationMm: weatherRes?.current?.precipitation ?? 0,
     windSpeedKmh: weatherRes?.current?.wind_speed_10m ?? 10,

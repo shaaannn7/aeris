@@ -52,12 +52,12 @@ export default function SettingsPage() {
   const [masksOwned, setMasksOwned] = useState<MaskType>(user.masksOwned || "N95 / FFP2");
   const [commuteType, setCommuteType] = useState<UserPreferences["commuteType"]>(user.commuteType);
   const [commuteDistanceKm, setCommuteDistanceKm] = useState<number>(user.commuteDistanceKm ?? 12);
-  const [morningWalkTime, setMorningWalkTime] = useState<string>(user.morningWalkTime || "06:30 AM");
+  const [morningWalkTime, setMorningWalkTime] = useState<string>(
+    user.morningWalkTime || "06:30 AM"
+  );
   const [schoolRunTime, setSchoolRunTime] = useState<string>(user.schoolRunTime || "07:45 AM");
   const [budgetLevel, setBudgetLevel] = useState<BudgetLevel>(user.budgetLevel || "medium");
-  const [societyCode, setSocietyCode] = useState<string>(
-    user.societyCode || "DELHI-VASANT-RWA"
-  );
+  const [societyCode, setSocietyCode] = useState<string>(user.societyCode || "DELHI-VASANT-RWA");
 
   const toggleFlag = (flag: HealthFlag) => {
     setHealthFlags((prev) =>
@@ -96,7 +96,8 @@ export default function SettingsPage() {
             Profile &amp; Preferences
           </h1>
           <p className="text-xs sm:text-sm text-foreground-secondary">
-            Every recommendation and calculation across AERIS adapts live to these household details.
+            Every recommendation and calculation across AERIS adapts live to these household
+            details.
           </p>
         </div>
 
@@ -113,7 +114,10 @@ export default function SettingsPage() {
         {/* City & Scale & Language */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="pref-city" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-city"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               City
             </label>
             <select
@@ -173,7 +177,10 @@ export default function SettingsPage() {
         {/* Name, Household, Area */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="pref-name" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-name"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Family / User Name
             </label>
             <input
@@ -185,7 +192,10 @@ export default function SettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="pref-size" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-size"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Members ({householdSize})
             </label>
             <input
@@ -199,7 +209,10 @@ export default function SettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="pref-area" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-area"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Area Type
             </label>
             <select
@@ -245,7 +258,10 @@ export default function SettingsPage() {
         {/* Home & Gear */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="pref-vent" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-vent"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Ventilation
             </label>
             <select
@@ -261,7 +277,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pref-fuel" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-fuel"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Cooking Fuel
             </label>
             <select
@@ -279,7 +298,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pref-masks" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-masks"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Masks Owned
             </label>
             <select
@@ -299,7 +321,9 @@ export default function SettingsPage() {
         {/* Purifier + Room Size + Budget */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <span className="text-xs font-medium text-foreground-secondary block">HEPA Purifier</span>
+            <span className="text-xs font-medium text-foreground-secondary block">
+              HEPA Purifier
+            </span>
             <button
               type="button"
               onClick={() => setHasPurifier((p) => !p)}
@@ -314,7 +338,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pref-room" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-room"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Room Size (m²): {roomSqm} m²
             </label>
             <input
@@ -329,7 +356,10 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pref-budget" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-budget"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Clean-Air Budget
             </label>
             <select
@@ -348,7 +378,10 @@ export default function SettingsPage() {
         {/* Commute, Walk, School, Society */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="pref-commute" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-commute"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Commute
             </label>
             <select
@@ -366,7 +399,10 @@ export default function SettingsPage() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="pref-dist" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-dist"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Distance (km/day)
             </label>
             <input
@@ -380,7 +416,10 @@ export default function SettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="pref-walk" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-walk"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Walk / School Run
             </label>
             <input
@@ -396,7 +435,10 @@ export default function SettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="pref-rwa" className="text-xs font-medium text-foreground-secondary block">
+            <label
+              htmlFor="pref-rwa"
+              className="text-xs font-medium text-foreground-secondary block"
+            >
               Society RWA Code
             </label>
             <input

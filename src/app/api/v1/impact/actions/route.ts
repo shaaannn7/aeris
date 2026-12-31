@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SUSTAINABLE_ACTIONS } from "@/services/impact/emission-factors";
 import { LogImpactActionSchema } from "@/lib/validation/schemas";
+import { getErrorMessage } from "@/lib/errors";
 
 export async function GET() {
   return NextResponse.json({ actions: SUSTAINABLE_ACTIONS });
@@ -25,9 +26,9 @@ export async function POST(req: NextRequest) {
     };
 
     return NextResponse.json({ success: true, record });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Failed to log impact", message: error.message },
+      { error: "Failed to log impact", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

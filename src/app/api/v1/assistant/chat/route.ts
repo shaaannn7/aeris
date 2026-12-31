@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AssistantChatRequestSchema } from "@/lib/validation/schemas";
+import { AssistantChatRequestSchema, MAX_CHAT_HISTORY_ITEMS } from "@/lib/validation/schemas";
 import { askGeminiAssistant } from "@/services/ai/gemini-provider";
 import { EnvironmentalSnapshot, UserPreferences } from "@/types/environment";
 import { getCPCBBand } from "@/services/environment/cpcb-aqi";
+import { normalizeAQICategory } from "@/services/environment/aqi-standards";
+import { getErrorMessage } from "@/lib/errors";
+import { chatRateLimiter, enforceIpRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimitedResponse = enforceIpRateLimit(
+      chatRateLimiter,
+      req,
+      "You've reached the AI Coach limit of 10 questions per minute. Please wait a moment before asking again."
+    );
+    if (rateLimitedResponse) return rateLimitedResponse;
+
     const body = await req.json();
     const parsed = AssistantChatRequestSchema.safeParse(body);
 
@@ -32,7 +42,7 @@ export async function POST(req: NextRequest) {
       provider: "Open-Meteo",
       aqi: fallbackAqi,
       aqiStandard: standard,
-      category: (ctx?.category as any) || band.label,
+      category: normalizeAQICategory(ctx?.category, band.label),
       dominantPollutant: ctx?.dominantPollutant || "PM2.5",
       pollutants: {
         pm2_5: { value: ctx?.pm2_5 ?? 165, unit: "µg/m³", displayName: "PM2.5" },
@@ -59,17 +69,17 @@ export async function POST(req: NextRequest) {
     const rawPrefs = (parsed.data.userPreferences || {}) as Partial<UserPreferences>;
     const result = await askGeminiAssistant({
       message: parsed.data.message,
-      history: parsed.data.history || [],
+      history: parsed.data.history.slice(-MAX_CHAT_HISTORY_ITEMS),
       environmentalSnapshot: snapshot,
       userPreferences: rawPrefs,
       aqiStandard: standard,
     });
 
     return NextResponse.json(result);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Assistant chat error:", error);
     return NextResponse.json(
-      { error: "Assistant execution failed", message: error.message },
+      { error: "Assistant execution failed", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

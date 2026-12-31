@@ -4,9 +4,18 @@ import { getEnvironmentalSnapshot } from "@/services/environment/normalizer";
 import { generateDailyPlan } from "@/services/planner/daily-planner-engine";
 import { explainDailyPlanWithGemini } from "@/services/ai/gemini-provider";
 import { LocationInfo, UserPreferences } from "@/types/environment";
+import { getErrorMessage } from "@/lib/errors";
+import { enforceIpRateLimit, planRateLimiter } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimitedResponse = enforceIpRateLimit(
+      planRateLimiter,
+      req,
+      "Too many daily plan refreshes right now. Please wait a minute before regenerating again."
+    );
+    if (rateLimitedResponse) return rateLimitedResponse;
+
     const body = await req.json();
     const parsed = PlanGenerateRequestSchema.safeParse(body);
 
@@ -43,8 +52,8 @@ export async function POST(req: NextRequest) {
         d.cookingFuel === "biomass"
           ? "Solid Fuel / Wood"
           : d.cookingFuel === "other"
-          ? "Other"
-          : "LPG / Induction",
+            ? "Other"
+            : "LPG / Induction",
       hasPurifier: d.hasPurifier ?? false,
       purifierRoomSizeSqm: d.purifierRoomSizeSqm ?? 18,
       morningWalkTime: d.morningWalkTime ?? "06:30 AM",
@@ -68,9 +77,9 @@ export async function POST(req: NextRequest) {
       provider: explained.provider,
       modelUsed: explained.modelUsed,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Failed to generate daily routine", message: error.message },
+      { error: "Failed to generate daily routine", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

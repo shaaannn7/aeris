@@ -90,8 +90,12 @@ export function AIBriefingPanel({ snapshot, user }: AIBriefingPanelProps) {
             <CloudFog className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Home air &amp; household care</span>
           </div>
-          <p className="text-xs sm:text-sm text-foreground leading-relaxed">{smog.familyAdvisory}</p>
-          {!smog.familyAdvisory.toLowerCase().includes(ventAdvice.shortAdvice.slice(0, 18).toLowerCase()) && (
+          <p className="text-xs sm:text-sm text-foreground leading-relaxed">
+            {smog.familyAdvisory}
+          </p>
+          {!smog.familyAdvisory
+            .toLowerCase()
+            .includes(ventAdvice.shortAdvice.slice(0, 18).toLowerCase()) && (
             <p className="text-xs text-foreground-secondary leading-relaxed pt-1 border-t border-white/[0.06]">
               {ventAdvice.shortAdvice}
             </p>

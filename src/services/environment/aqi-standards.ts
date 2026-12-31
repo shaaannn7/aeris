@@ -1,4 +1,4 @@
-import { AQICategory, AQIStandard } from "@/types/environment";
+import { AQI_CATEGORIES, AQICategory, AQIStandard } from "@/types/environment";
 import {
   CPCB_AQI_BANDS,
   computeBandSpectrumPercent,
@@ -26,21 +26,117 @@ export interface AQIStandardConfig {
 }
 
 export const US_SCALE_BANDS: ScaleBandItem[] = [
-  { id: "US_GOOD", label: "Good", shortLabel: "Good", rangeLabel: "0–50", min: 0, max: 50, colorHex: "#6EE7B7" },
-  { id: "US_MOD", label: "Moderate", shortLabel: "Moderate", rangeLabel: "51–100", min: 51, max: 100, colorHex: "#F5C26B" },
-  { id: "US_USG", label: "Unhealthy for Sensitive Groups", shortLabel: "Sensitive", rangeLabel: "101–150", min: 101, max: 150, colorHex: "#F49D60" },
-  { id: "US_UNH", label: "Unhealthy", shortLabel: "Unhealthy", rangeLabel: "151–200", min: 151, max: 200, colorHex: "#F08080" },
-  { id: "US_VUNH", label: "Very Unhealthy", shortLabel: "Very Unh.", rangeLabel: "201–300", min: 201, max: 300, colorHex: "#C084FC" },
-  { id: "US_HAZ", label: "Hazardous", shortLabel: "Hazardous", rangeLabel: "301–500", min: 301, max: 500, colorHex: "#FB7185" },
+  {
+    id: "US_GOOD",
+    label: "Good",
+    shortLabel: "Good",
+    rangeLabel: "0–50",
+    min: 0,
+    max: 50,
+    colorHex: "#6EE7B7",
+  },
+  {
+    id: "US_MOD",
+    label: "Moderate",
+    shortLabel: "Moderate",
+    rangeLabel: "51–100",
+    min: 51,
+    max: 100,
+    colorHex: "#F5C26B",
+  },
+  {
+    id: "US_USG",
+    label: "Unhealthy for Sensitive Groups",
+    shortLabel: "Sensitive",
+    rangeLabel: "101–150",
+    min: 101,
+    max: 150,
+    colorHex: "#F49D60",
+  },
+  {
+    id: "US_UNH",
+    label: "Unhealthy",
+    shortLabel: "Unhealthy",
+    rangeLabel: "151–200",
+    min: 151,
+    max: 200,
+    colorHex: "#F08080",
+  },
+  {
+    id: "US_VUNH",
+    label: "Very Unhealthy",
+    shortLabel: "Very Unh.",
+    rangeLabel: "201–300",
+    min: 201,
+    max: 300,
+    colorHex: "#C084FC",
+  },
+  {
+    id: "US_HAZ",
+    label: "Hazardous",
+    shortLabel: "Hazardous",
+    rangeLabel: "301–500",
+    min: 301,
+    max: 500,
+    colorHex: "#FB7185",
+  },
 ];
 
 export const EU_SCALE_BANDS: ScaleBandItem[] = [
-  { id: "EU_GOOD", label: "Good", shortLabel: "Good", rangeLabel: "0–20", min: 0, max: 20, colorHex: "#6EE7B7" },
-  { id: "EU_FAIR", label: "Moderate", shortLabel: "Fair", rangeLabel: "21–40", min: 21, max: 40, colorHex: "#F5C26B" },
-  { id: "EU_MOD", label: "Unhealthy for Sensitive Groups", shortLabel: "Moderate", rangeLabel: "41–60", min: 41, max: 60, colorHex: "#F49D60" },
-  { id: "EU_POOR", label: "Unhealthy", shortLabel: "Poor", rangeLabel: "61–80", min: 61, max: 80, colorHex: "#F08080" },
-  { id: "EU_VPOOR", label: "Very Unhealthy", shortLabel: "Very Poor", rangeLabel: "81–100", min: 81, max: 100, colorHex: "#C084FC" },
-  { id: "EU_EXT", label: "Hazardous", shortLabel: "Ext. Poor", rangeLabel: "101+", min: 101, max: 150, colorHex: "#FB7185" },
+  {
+    id: "EU_GOOD",
+    label: "Good",
+    shortLabel: "Good",
+    rangeLabel: "0–20",
+    min: 0,
+    max: 20,
+    colorHex: "#6EE7B7",
+  },
+  {
+    id: "EU_FAIR",
+    label: "Moderate",
+    shortLabel: "Fair",
+    rangeLabel: "21–40",
+    min: 21,
+    max: 40,
+    colorHex: "#F5C26B",
+  },
+  {
+    id: "EU_MOD",
+    label: "Unhealthy for Sensitive Groups",
+    shortLabel: "Moderate",
+    rangeLabel: "41–60",
+    min: 41,
+    max: 60,
+    colorHex: "#F49D60",
+  },
+  {
+    id: "EU_POOR",
+    label: "Unhealthy",
+    shortLabel: "Poor",
+    rangeLabel: "61–80",
+    min: 61,
+    max: 80,
+    colorHex: "#F08080",
+  },
+  {
+    id: "EU_VPOOR",
+    label: "Very Unhealthy",
+    shortLabel: "Very Poor",
+    rangeLabel: "81–100",
+    min: 81,
+    max: 100,
+    colorHex: "#C084FC",
+  },
+  {
+    id: "EU_EXT",
+    label: "Hazardous",
+    shortLabel: "Ext. Poor",
+    rangeLabel: "101+",
+    min: 101,
+    max: 150,
+    colorHex: "#FB7185",
+  },
 ];
 
 export function getAQIStandardConfig(standard: AQIStandard = "CPCB"): AQIStandardConfig {
@@ -113,8 +209,10 @@ export const US_AQI_CATEGORIES: Record<string, AQICategoryDetail> = {
     label: "Moderate (51–100)",
     colorHex: "#F5C26B",
     bgHex: "rgba(245, 194, 107, 0.15)",
-    description: "Acceptable air quality with minor discomfort possible for unusually sensitive groups.",
-    healthGuidance: "Unusually sensitive people should consider reducing prolonged outdoor exertion.",
+    description:
+      "Acceptable air quality with minor discomfort possible for unusually sensitive groups.",
+    healthGuidance:
+      "Unusually sensitive people should consider reducing prolonged outdoor exertion.",
     outdoorGuidance: "Suitable for most people; monitor kids and elders near heavy traffic.",
     ventilateGuidance: "Ventilate: open windows for cross-breeze ~15 min",
   },
@@ -124,7 +222,8 @@ export const US_AQI_CATEGORIES: Record<string, AQICategoryDetail> = {
     colorHex: "#F49D60",
     bgHex: "rgba(244, 157, 96, 0.16)",
     description: "Members of sensitive groups may experience breathing discomfort.",
-    healthGuidance: "Children, elderly, pregnant women, and asthma/heart patients should limit outdoor exertion.",
+    healthGuidance:
+      "Children, elderly, pregnant women, and asthma/heart patients should limit outdoor exertion.",
     outdoorGuidance: "Move strenuous workouts indoors or shift walks to the midday best window.",
     ventilateGuidance: "Brief airing only in the best window; keep sensitive members inside",
   },
@@ -133,8 +232,10 @@ export const US_AQI_CATEGORIES: Record<string, AQICategoryDetail> = {
     label: "Unhealthy (151–200)",
     colorHex: "#F08080",
     bgHex: "rgba(240, 128, 128, 0.16)",
-    description: "Everyone may begin to experience irritation; sensitive groups should remain inside.",
-    healthGuidance: "Sensitive members avoid outdoor exertion; wear a well-fitted N95/FFP2 respirator outdoors.",
+    description:
+      "Everyone may begin to experience irritation; sensitive groups should remain inside.",
+    healthGuidance:
+      "Sensitive members avoid outdoor exertion; wear a well-fitted N95/FFP2 respirator outdoors.",
     outdoorGuidance: "Move workouts indoors and consolidate essential travel.",
     ventilateGuidance: "Brief airing only in the best window; keep sensitive members inside",
   },
@@ -219,8 +320,7 @@ export function getWeatherConditionDescription(
   if (pm25UgM3 !== undefined && pm25UgM3 !== null && pm25UgM3 >= 120) {
     return "Smog";
   }
-  const cpcbEquiv =
-    aqi !== undefined && aqi !== null ? toCpcbEquivalentAqi(aqi, standard) : null;
+  const cpcbEquiv = aqi !== undefined && aqi !== null ? toCpcbEquivalentAqi(aqi, standard) : null;
   if (
     (pm25UgM3 !== undefined && pm25UgM3 !== null && pm25UgM3 > 60) ||
     (cpcbEquiv !== null && cpcbEquiv > 100 && (code === 0 || code === 1))
@@ -264,4 +364,19 @@ export function getWeatherConditionDescription(
     default:
       return "Atmospheric conditions variable";
   }
+}
+
+const CATEGORIES_BY_LENGTH = [...AQI_CATEGORIES].sort((a, b) => b.length - a.length);
+
+/** Maps raw display category labels (including appended numeric ranges) back to canonical AQICategory. */
+export function normalizeAQICategory(
+  raw: string | undefined,
+  fallback: AQICategory = "Very Poor"
+): AQICategory {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  const matched = CATEGORIES_BY_LENGTH.find(
+    (category) => trimmed === category || trimmed.startsWith(`${category} (`)
+  );
+  return matched ?? fallback;
 }

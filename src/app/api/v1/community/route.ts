@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { CommunityReport, SocietyGroup } from "@/types/environment";
 import { z } from "zod";
+import { getErrorMessage } from "@/lib/errors";
 
 export interface CommunityReportItem extends CommunityReport {
   photoDataUrl?: string;
@@ -144,9 +145,7 @@ function recordReportTimestamp(rateKey: string, now: number): void {
 
 function computeSocietyMetrics(code: string) {
   const matched = societyActionsStore.filter((a) => a.societyCode === code);
-  const sampleSum = matched
-    .filter((a) => a.isSample)
-    .reduce((acc, item) => acc + item.co2eKg, 0);
+  const sampleSum = matched.filter((a) => a.isSample).reduce((acc, item) => acc + item.co2eKg, 0);
   const verifiedSum = matched
     .filter((a) => !a.isSample)
     .reduce((acc, item) => acc + item.co2eKg, 0);
@@ -173,10 +172,7 @@ function hydrateSociety(base: SocietyGroup & { isSample?: boolean }): SocietyRes
 function findMatchingCityCode(cityName: string): string | null {
   const lower = cityName.toLowerCase();
   for (const s of societiesStore.values()) {
-    if (
-      lower.includes(s.city.toLowerCase()) ||
-      s.city.toLowerCase().includes(lower)
-    ) {
+    if (lower.includes(s.city.toLowerCase()) || s.city.toLowerCase().includes(lower)) {
       return s.code;
     }
   }
@@ -397,9 +393,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { error: "Failed to process community request", message: err.message },
+      { error: "Failed to process community request", message: getErrorMessage(err) },
       { status: 500 }
     );
   }

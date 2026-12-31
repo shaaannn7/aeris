@@ -30,6 +30,7 @@ import {
   RouteTransitionShell,
 } from "@/components/ui/MotionPrimitives";
 import { AERIS_DURATION, AERIS_EASE } from "@/lib/ui/motion-tokens";
+import { SkipToMainLink } from "@/components/ui/SkipToMainLink";
 
 interface NavItem {
   nameKey: keyof ReturnType<typeof getLocaleStrings>["nav"];
@@ -70,13 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-background bg-sky-horizon text-foreground flex flex-col">
       <AtmosphericScrollProgress />
-      {/* Keyboard Skip Link */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-accent focus:text-background focus:text-xs focus:font-semibold"
-      >
-        Skip to content
-      </a>
+      <SkipToMainLink />
 
       {/* Consumer Floating Liquid Glass Navbar */}
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-background/70 backdrop-blur-2xl">
@@ -87,12 +82,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="lg-btn lg-btn-icon w-9 h-9 rounded-full flex items-center justify-center text-accent">
                 <Wind className="w-4 h-4" aria-hidden="true" />
               </div>
-              <span className="font-semibold tracking-tight text-base text-foreground">
-                AERIS
-              </span>
+              <span className="font-semibold tracking-tight text-base text-foreground">AERIS</span>
             </Link>
 
-            <span className="text-white/15 hidden md:inline" aria-hidden="true">/</span>
+            <span className="text-white/15 hidden md:inline" aria-hidden="true">
+              /
+            </span>
 
             <button
               type="button"
@@ -120,7 +115,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`lg-segment relative px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ${
-                    isActive ? "text-white font-semibold" : "text-foreground-secondary hover:text-white"
+                    isActive
+                      ? "text-white font-semibold"
+                      : "text-foreground-secondary hover:text-white"
                   }`}
                 >
                   {isActive && <MotionTabPill layoutId="desktop-nav-pill" />}
@@ -134,10 +131,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2 shrink-0">
             {snapshot && (
               <div className="flex md:hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full lg-glass-dock text-[11px] text-foreground-secondary tabular-nums">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" aria-hidden="true" />
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"
+                  aria-hidden="true"
+                />
                 <span>{Math.round(snapshot.weather.temperatureC)}°C</span>
                 <span className="text-foreground-muted">•</span>
-                <span className="truncate max-w-[96px] sm:max-w-[120px]">{snapshot.weather.conditionDescription}</span>
+                <span className="truncate max-w-[96px] sm:max-w-[120px]">
+                  {snapshot.weather.conditionDescription}
+                </span>
               </div>
             )}
 
@@ -146,10 +148,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               {...liquidPointerProps}
               onClick={() => setLanguage(language === "en" ? "hi" : "en")}
-              aria-label={`Switch language to ${language === "en" ? "Hindi" : "English"}`}
+              aria-label={
+                language === "en"
+                  ? "हि — Switch language to Hindi"
+                  : "EN — Switch language to English"
+              }
               className="hidden md:inline-flex items-center justify-center px-2.5 min-h-[34px] rounded-full lg-glass-dock text-[11px] font-semibold text-foreground hover:text-accent transition-colors"
             >
-              {language === "en" ? "हि" : "EN"}
+              <span>{language === "en" ? "हि" : "EN"}</span>
             </button>
 
             {/* Liquid Glass Segmented CPCB/US/EU Control with Sliding Thumb */}
@@ -181,9 +187,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/dashboard/settings"
               {...liquidPointerProps}
-              aria-label="Profile & Settings"
+              aria-label={`${user.name.slice(0, 2).toUpperCase()} — Profile & Settings`}
               className={`hidden md:flex lg-btn w-9 h-9 rounded-full items-center justify-center text-xs font-semibold ${
-                pathname === "/dashboard/settings" ? "lg-btn-prominent" : "lg-btn-icon text-foreground"
+                pathname === "/dashboard/settings"
+                  ? "lg-btn-prominent"
+                  : "lg-btn-icon text-foreground"
               }`}
               title={`${user.name} — Settings`}
             >
@@ -253,7 +261,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
-                <div role="group" aria-label="AQI reporting standard" className="flex items-center gap-1.5">
+                <div
+                  role="group"
+                  aria-label="AQI reporting standard"
+                  className="flex items-center gap-1.5"
+                >
                   {(["CPCB", "US", "EU"] as const).map((std) => (
                     <button
                       key={std}
@@ -286,7 +298,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Content Viewport (bottom padding = dock height + 12px + safe-area-inset-bottom clearance) */}
       <main
         id="main-content"
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-8 pb-[calc(var(--aeris-mobile-dock-h,56px)+24px+env(safe-area-inset-bottom,0px))] md:pb-12"
+        tabIndex={-1}
+        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-4 md:pt-8 pb-[calc(var(--aeris-mobile-dock-h,56px)+24px+env(safe-area-inset-bottom,0px))] md:pb-12 focus:outline-none"
       >
         <RouteTransitionShell routeKey={pathname}>{children}</RouteTransitionShell>
       </main>

@@ -20,6 +20,7 @@ import { generateDailyPlan } from "@/services/planner/daily-planner-engine";
 import { calculateIndoorGuidance } from "@/services/indoor-air/indoor-engine";
 import { fallbackAERISResponse } from "@/services/ai/gemini-provider";
 import { POST as generatePlanHandler } from "@/app/api/v1/plans/generate/route";
+import { DailyPlanItem } from "@/types/environment";
 import { NextRequest } from "next/server";
 
 describe("Root-Cause Bug Verification Suite (Bugs 1–7)", () => {
@@ -43,7 +44,7 @@ describe("Root-Cause Bug Verification Suite (Bugs 1–7)", () => {
     expect(data.provider).toBe("fallback");
     expect(Array.isArray(data.items)).toBe(true);
     expect(data.items.length).toBeGreaterThanOrEqual(6);
-    expect(data.items.every((i: any) => Boolean(i.section && i.activity))).toBe(true);
+    expect(data.items.every((i: DailyPlanItem) => Boolean(i.section && i.activity))).toBe(true);
   });
 
   it("Bug 2: Switching CPCB / US / EU aligns badge label, scale band labels, ranges, and AI Coach text cleanly", () => {

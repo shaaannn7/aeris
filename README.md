@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Google_Gemini-2.5_Flash-090C0E?style=flat-square&logo=googlegemini&logoColor=84E4B5" alt="Google Gemini 2.5 Flash" />
   <img src="https://img.shields.io/badge/Supabase-Optional-090C0E?style=flat-square&logo=supabase&logoColor=84E4B5" alt="Supabase Optional" />
   <img src="https://img.shields.io/badge/Vitest-37_Tests-090C0E?style=flat-square&logo=vitest&logoColor=84E4B5" alt="Vitest 37 Tests" />
+  <a href="https://github.com/shaaannn7/aeris/actions/workflows/ci.yml"><img src="https://github.com/shaaannn7/aeris/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/License-MIT-090C0E?style=flat-square" alt="MIT License" />
 </p>
 
@@ -214,7 +215,9 @@ See [`docs/setup.md`](docs/setup.md) for deployment and database details.
 | `npm run dev` | `next dev` | Start local development server on port `3000` |
 | `npm run build` | `next build` | Type-check, lint-verify types, and build production bundle |
 | `npm run start` | `next start` | Serve production Next.js build |
-| `npm run lint` | `next lint` | Run Next.js ESLint check (requires initial `.eslintrc` setup prompt if unconfigured) |
+| `npm run lint` | `next lint` | Run ESLint (`next/core-web-vitals` + `next/typescript`) |
+| `npm run typecheck` | `tsc --noEmit` | Run strict TypeScript check across `src/` and `tests/` |
+| `npm run format` | `prettier --write src tests` | Format `src/` and `tests/` with Prettier |
 | `npm test` | `vitest run` | Run all Vitest unit and integration test suites |
 
 ---

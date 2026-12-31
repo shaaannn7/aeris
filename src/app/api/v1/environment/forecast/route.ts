@@ -3,6 +3,7 @@ import { EnvironmentQuerySchema } from "@/lib/validation/schemas";
 import { getEnvironmentalSnapshot } from "@/services/environment/normalizer";
 import { evaluateOutdoorWindows } from "@/services/environment/outdoor-window-engine";
 import { LocationInfo } from "@/types/environment";
+import { getErrorMessage } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -48,9 +49,9 @@ export async function GET(req: NextRequest) {
     const recommendation = evaluateOutdoorWindows(snapshot, activity, range);
 
     return NextResponse.json(recommendation);
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Failed to evaluate outdoor forecast", message: error.message },
+      { error: "Failed to evaluate outdoor forecast", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

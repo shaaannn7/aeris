@@ -11,8 +11,15 @@ import { MotionTabPill, RevealCard } from "@/components/ui/MotionPrimitives";
 type CategoryFilter = "All" | "Transportation" | "Energy" | "Household";
 
 export default function SustainableLivingPage() {
-  const { location, snapshot, user, totalSavedKgCO2e, logImpactAction, removeImpactAction, showToast } =
-    useAerisStore();
+  const {
+    location,
+    snapshot,
+    user,
+    totalSavedKgCO2e,
+    logImpactAction,
+    removeImpactAction,
+    showToast,
+  } = useAerisStore();
   const [category, setCategory] = useState<CategoryFilter>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
@@ -150,118 +157,118 @@ export default function SustainableLivingPage() {
           return (
             <RevealCard key={action.id} delay={Math.min(idx * 0.05, 0.2)}>
               <div className="atmosphere-card atmosphere-interactive rounded-3xl p-6 flex flex-col justify-between gap-5 h-full">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-accent/12 text-accent border border-accent/25">
-                      {action.category}
-                    </span>
-                    {tailored && (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-aeris-sky/15 text-aeris-sky border border-aeris-sky/30">
-                        Tailored for {location.name}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-accent/12 text-accent border border-accent/25">
+                        {action.category}
                       </span>
+                      {tailored && (
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-aeris-sky/15 text-aeris-sky border border-aeris-sky/30">
+                          Tailored for {location.name}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-foreground-muted">
+                      {action.difficulty} • {action.timeRequirement}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-base sm:text-lg font-semibold text-foreground">
+                      {action.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-foreground-secondary mt-1 leading-relaxed">
+                      {action.description}
+                    </p>
+                  </div>
+
+                  <div className="atmosphere-well rounded-2xl p-3.5 space-y-2.5 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <span className="text-foreground-muted block text-[11px]">Clean Swap</span>
+                        <span className="text-accent font-medium">{action.alternative}</span>
+                      </div>
+                      <div>
+                        <span className="text-foreground-muted block text-[11px]">Instead of</span>
+                        <span className="text-foreground-secondary">{action.baseline}</span>
+                      </div>
+                    </div>
+                    {action.directAirImpact && (
+                      <div className="pt-2 border-t border-white/[0.06] space-y-0.5">
+                        <span className="text-accent font-semibold text-[11px] block">
+                          Direct Impact of This Choice
+                        </span>
+                        <p className="text-[11px] text-foreground-secondary leading-relaxed">
+                          {action.directAirImpact}{" "}
+                          {action.familyBenefit ? `• ${action.familyBenefit}` : ""}
+                        </p>
+                      </div>
                     )}
-                  </div>
-                  <span className="text-xs text-foreground-muted">
-                    {action.difficulty} • {action.timeRequirement}
-                  </span>
-                </div>
-
-                <div>
-                  <h2 className="text-base sm:text-lg font-semibold text-foreground">
-                    {action.title}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-foreground-secondary mt-1 leading-relaxed">
-                    {action.description}
-                  </p>
-                </div>
-
-                <div className="atmosphere-well rounded-2xl p-3.5 space-y-2.5 text-xs">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                      <span className="text-foreground-muted block text-[11px]">Clean Swap</span>
-                      <span className="text-accent font-medium">{action.alternative}</span>
-                    </div>
-                    <div>
-                      <span className="text-foreground-muted block text-[11px]">Instead of</span>
-                      <span className="text-foreground-secondary">{action.baseline}</span>
-                    </div>
-                  </div>
-                  {action.directAirImpact && (
-                    <div className="pt-2 border-t border-white/[0.06] space-y-0.5">
-                      <span className="text-accent font-semibold text-[11px] block">
-                        Direct Impact of This Choice
+                    <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
+                      <span className="text-foreground-muted">If done 3× a week</span>
+                      <span className="font-semibold text-accent tabular-nums">
+                        +{(action.emissionFactorKgCO2e * qty * 12).toFixed(1)} kg CO₂e / month
                       </span>
-                      <p className="text-[11px] text-foreground-secondary leading-relaxed">
-                        {action.directAirImpact}{" "}
-                        {action.familyBenefit ? `• ${action.familyBenefit}` : ""}
-                      </p>
                     </div>
-                  )}
-                  <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
-                    <span className="text-foreground-muted">If done 3× a week</span>
-                    <span className="font-semibold text-accent tabular-nums">
-                      +{(action.emissionFactorKgCO2e * qty * 12).toFixed(1)} kg CO₂e / month
-                    </span>
                   </div>
                 </div>
-              </div>
 
-              {/* Interactive Stepper + Log Habit Button */}
-              <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                {/* Interactive Stepper + Log Habit Button */}
+                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      {...liquidPointerProps}
+                      aria-label={`Decrease quantity for ${action.title}`}
+                      onClick={() =>
+                        setQuantities((prev) => ({ ...prev, [action.id]: Math.max(1, qty - 1) }))
+                      }
+                      className="lg-btn lg-btn-icon w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-foreground"
+                    >
+                      <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                    <label htmlFor={`qty-${action.id}`} className="sr-only">
+                      Quantity in {action.quantityUnit}
+                    </label>
+                    <input
+                      id={`qty-${action.id}`}
+                      type="number"
+                      min={1}
+                      max={999}
+                      value={qty}
+                      onChange={(e) =>
+                        setQuantities((prev) => ({
+                          ...prev,
+                          [action.id]: Math.max(1, Number(e.target.value) || 1),
+                        }))
+                      }
+                      className="glass-input w-16 min-h-[38px] py-1.5 text-center text-xs font-semibold text-foreground tabular-nums"
+                    />
+                    <button
+                      type="button"
+                      {...liquidPointerProps}
+                      aria-label={`Increase quantity for ${action.title}`}
+                      onClick={() =>
+                        setQuantities((prev) => ({ ...prev, [action.id]: Math.min(999, qty + 1) }))
+                      }
+                      className="lg-btn lg-btn-icon w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-foreground"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                    <span className="text-xs text-foreground-muted">{action.quantityUnit}</span>
+                  </div>
+
                   <button
                     type="button"
                     {...liquidPointerProps}
-                    aria-label={`Decrease quantity for ${action.title}`}
-                    onClick={() =>
-                      setQuantities((prev) => ({ ...prev, [action.id]: Math.max(1, qty - 1) }))
-                    }
-                    className="lg-btn lg-btn-icon w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-foreground"
+                    onClick={() => handleLog(action)}
+                    className="lg-btn lg-btn-prominent inline-flex items-center justify-center gap-2 px-5 min-h-[44px] sm:min-h-[40px] rounded-full text-xs font-semibold w-full sm:w-auto"
                   >
-                    <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="tabular-nums">Log (+{previewSavings} kg)</span>
                   </button>
-                  <label htmlFor={`qty-${action.id}`} className="sr-only">
-                    Quantity in {action.quantityUnit}
-                  </label>
-                  <input
-                    id={`qty-${action.id}`}
-                    type="number"
-                    min={1}
-                    max={999}
-                    value={qty}
-                    onChange={(e) =>
-                      setQuantities((prev) => ({
-                        ...prev,
-                        [action.id]: Math.max(1, Number(e.target.value) || 1),
-                      }))
-                    }
-                    className="glass-input w-16 min-h-[38px] py-1.5 text-center text-xs font-semibold text-foreground tabular-nums"
-                  />
-                  <button
-                    type="button"
-                    {...liquidPointerProps}
-                    aria-label={`Increase quantity for ${action.title}`}
-                    onClick={() =>
-                      setQuantities((prev) => ({ ...prev, [action.id]: Math.min(999, qty + 1) }))
-                    }
-                    className="lg-btn lg-btn-icon w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-foreground"
-                  >
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                  <span className="text-xs text-foreground-muted">{action.quantityUnit}</span>
                 </div>
-
-                <button
-                  type="button"
-                  {...liquidPointerProps}
-                  onClick={() => handleLog(action)}
-                  className="lg-btn lg-btn-prominent inline-flex items-center justify-center gap-2 px-5 min-h-[44px] sm:min-h-[40px] rounded-full text-xs font-semibold w-full sm:w-auto"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="tabular-nums">Log (+{previewSavings} kg)</span>
-                </button>
-              </div>
               </div>
             </RevealCard>
           );

@@ -2,14 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Compass, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  Tooltip,
-  Cell,
-} from "recharts";
+import { ResponsiveContainer, BarChart, Bar, XAxis, Tooltip, Cell } from "recharts";
 import { EnvironmentalSnapshot } from "@/types/environment";
 import { evaluateOutdoorWindows } from "@/services/environment/outdoor-window-engine";
 import { liquidPointerProps } from "@/lib/ui/liquid-glass";
@@ -67,7 +60,9 @@ export function OutdoorWindowCard({ snapshot }: OutdoorWindowCardProps) {
             </div>
             <div>
               <h2 className="text-base font-semibold text-foreground">Best Time to Step Outside</h2>
-              <p className="text-xs text-foreground-muted">Pick your activity to spot fresher hours</p>
+              <p className="text-xs text-foreground-muted">
+                Pick your activity to spot fresher hours
+              </p>
             </div>
           </div>
 
@@ -138,7 +133,10 @@ export function OutdoorWindowCard({ snapshot }: OutdoorWindowCardProps) {
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-medium text-foreground-secondary">
                 {rec.allWindowsPoor ? (
-                  <AlertTriangle className="w-3.5 h-3.5 text-aeris-warning shrink-0" aria-hidden="true" />
+                  <AlertTriangle
+                    className="w-3.5 h-3.5 text-aeris-warning shrink-0"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
                 )}
@@ -178,12 +176,16 @@ export function OutdoorWindowCard({ snapshot }: OutdoorWindowCardProps) {
           <span>Hourly comfort score (next 12 hrs)</span>
           <span className="text-accent">Highlighted = Best</span>
         </div>
-        <div className="h-24 w-full min-w-0">
+        <div
+          role="img"
+          aria-label={`Hourly comfort score forecast: best outdoor window ${rec.suggestedWindow} with ${rec.score} out of 100 comfort and forecast AQI ${rec.forecastAqi}`}
+          className="h-24 w-full min-w-0"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartBars} margin={{ top: 4, right: 2, left: 2, bottom: 0 }}>
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#727E7A", fontSize: 10 }}
+                tick={{ fill: "#98A6A1", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 interval={1}
@@ -214,6 +216,11 @@ export function OutdoorWindowCard({ snapshot }: OutdoorWindowCardProps) {
             </BarChart>
           </ResponsiveContainer>
         </div>
+        <p className="sr-only">
+          {`Outdoor window forecast: best window ${rec.suggestedWindow} (${rec.score}/100 comfort, AQI ${rec.forecastAqi}). Hourly scores: ${chartBars
+            .map((b) => `${b.label} ${b.score}/100 AQI ${b.aqi}`)
+            .join(", ")}.`}
+        </p>
         <p className="text-xs text-foreground-secondary leading-relaxed">{rec.reasoning}</p>
       </div>
     </section>

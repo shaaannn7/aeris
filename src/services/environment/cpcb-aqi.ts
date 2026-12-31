@@ -1,18 +1,6 @@
-export type CPCBBandId =
-  | "GOOD"
-  | "SATISFACTORY"
-  | "MODERATE"
-  | "POOR"
-  | "VERY_POOR"
-  | "SEVERE";
+export type CPCBBandId = "GOOD" | "SATISFACTORY" | "MODERATE" | "POOR" | "VERY_POOR" | "SEVERE";
 
-export type CPCBBandLabel =
-  | "Good"
-  | "Satisfactory"
-  | "Moderate"
-  | "Poor"
-  | "Very Poor"
-  | "Severe";
+export type CPCBBandLabel = "Good" | "Satisfactory" | "Moderate" | "Poor" | "Very Poor" | "Severe";
 
 export interface CPCBBandDefinition {
   id: CPCBBandId;
@@ -44,7 +32,8 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     colorHex: "#6EE7B7",
     bgHex: "rgba(110, 231, 183, 0.14)",
     healthMessage: "Minimal health impact; outdoor air feels crisp for families and commutes.",
-    sensitiveMessage: "Safe for children, elders, and residents managing asthma or heart conditions.",
+    sensitiveMessage:
+      "Safe for children, elders, and residents managing asthma or heart conditions.",
   },
   {
     id: "SATISFACTORY",
@@ -57,7 +46,8 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     colorHex: "#9AE68C",
     bgHex: "rgba(154, 230, 140, 0.14)",
     healthMessage: "Minor breathing discomfort only for unusually sensitive people.",
-    sensitiveMessage: "Children and elders can stay active outside; monitor asthma symptoms near busy roads.",
+    sensitiveMessage:
+      "Children and elders can stay active outside; monitor asthma symptoms near busy roads.",
   },
   {
     id: "MODERATE",
@@ -69,8 +59,10 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     rangeLabel: "101–200",
     colorHex: "#F5C26B",
     bgHex: "rgba(245, 194, 107, 0.15)",
-    healthMessage: "Breathing discomfort possible for children, elders, and people with lung or heart issues.",
-    sensitiveMessage: "Keep kids, elders, pregnant members, and asthma patients indoors during peak haze; wear fitted N95 masks outdoors.",
+    healthMessage:
+      "Breathing discomfort possible for children, elders, and people with lung or heart issues.",
+    sensitiveMessage:
+      "Keep kids, elders, pregnant members, and asthma patients indoors during peak haze; wear fitted N95 masks outdoors.",
   },
   {
     id: "POOR",
@@ -83,7 +75,8 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     colorHex: "#F49D60",
     bgHex: "rgba(244, 157, 96, 0.16)",
     healthMessage: "Breathing discomfort for most people on prolonged exposure.",
-    sensitiveMessage: "Avoid outdoor exertion for sensitive family members. Move kids' sports inside and seal leaky windows.",
+    sensitiveMessage:
+      "Avoid outdoor exertion for sensitive family members. Move kids' sports inside and seal leaky windows.",
   },
   {
     id: "VERY_POOR",
@@ -95,8 +88,10 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     rangeLabel: "301–400",
     colorHex: "#F08080",
     bgHex: "rgba(240, 128, 128, 0.17)",
-    healthMessage: "High risk of respiratory illness across all age groups during winter smog episodes.",
-    sensitiveMessage: "Strict indoor shelter for children, elders, pregnancy, and asthma/COPD. N95/FFP2 mandatory for unavoidable trips.",
+    healthMessage:
+      "High risk of respiratory illness across all age groups during winter smog episodes.",
+    sensitiveMessage:
+      "Strict indoor shelter for children, elders, pregnancy, and asthma/COPD. N95/FFP2 mandatory for unavoidable trips.",
   },
   {
     id: "SEVERE",
@@ -108,8 +103,10 @@ export const CPCB_AQI_BANDS: CPCBBandDefinition[] = [
     rangeLabel: "401–500",
     colorHex: "#FB7185",
     bgHex: "rgba(251, 113, 133, 0.2)",
-    healthMessage: "Health emergency: affects healthy individuals and seriously impacts sensitive households.",
-    sensitiveMessage: "Stay indoors with continuous filtration and sealed doors. Keep emergency inhalers/medication handy.",
+    healthMessage:
+      "Health emergency: affects healthy individuals and seriously impacts sensitive households.",
+    sensitiveMessage:
+      "Stay indoors with continuous filtration and sealed doors. Keep emergency inhalers/medication handy.",
   },
 ];
 
@@ -265,56 +262,57 @@ interface BreakpointRow {
   iHi: number;
 }
 
-const CPCB_BREAKPOINTS: Record<"pm2_5" | "pm10" | "no2" | "so2" | "o3" | "coMg", BreakpointRow[]> = {
-  pm2_5: [
-    { bpLo: 0, bpHi: 30, iLo: 0, iHi: 50 },
-    { bpLo: 30.01, bpHi: 60, iLo: 51, iHi: 100 },
-    { bpLo: 60.01, bpHi: 90, iLo: 101, iHi: 200 },
-    { bpLo: 90.01, bpHi: 120, iLo: 201, iHi: 300 },
-    { bpLo: 120.01, bpHi: 250, iLo: 301, iHi: 400 },
-    { bpLo: 250.01, bpHi: 500, iLo: 401, iHi: 500 },
-  ],
-  pm10: [
-    { bpLo: 0, bpHi: 50, iLo: 0, iHi: 50 },
-    { bpLo: 50.01, bpHi: 100, iLo: 51, iHi: 100 },
-    { bpLo: 100.01, bpHi: 250, iLo: 101, iHi: 200 },
-    { bpLo: 250.01, bpHi: 350, iLo: 201, iHi: 300 },
-    { bpLo: 350.01, bpHi: 430, iLo: 301, iHi: 400 },
-    { bpLo: 430.01, bpHi: 800, iLo: 401, iHi: 500 },
-  ],
-  no2: [
-    { bpLo: 0, bpHi: 40, iLo: 0, iHi: 50 },
-    { bpLo: 40.01, bpHi: 80, iLo: 51, iHi: 100 },
-    { bpLo: 80.01, bpHi: 180, iLo: 101, iHi: 200 },
-    { bpLo: 180.01, bpHi: 280, iLo: 201, iHi: 300 },
-    { bpLo: 280.01, bpHi: 400, iLo: 301, iHi: 400 },
-    { bpLo: 400.01, bpHi: 800, iLo: 401, iHi: 500 },
-  ],
-  o3: [
-    { bpLo: 0, bpHi: 50, iLo: 0, iHi: 50 },
-    { bpLo: 50.01, bpHi: 100, iLo: 51, iHi: 100 },
-    { bpLo: 100.01, bpHi: 168, iLo: 101, iHi: 200 },
-    { bpLo: 168.01, bpHi: 208, iLo: 201, iHi: 300 },
-    { bpLo: 208.01, bpHi: 748, iLo: 301, iHi: 400 },
-    { bpLo: 748.01, bpHi: 1200, iLo: 401, iHi: 500 },
-  ],
-  coMg: [
-    { bpLo: 0, bpHi: 1.0, iLo: 0, iHi: 50 },
-    { bpLo: 1.01, bpHi: 2.0, iLo: 51, iHi: 100 },
-    { bpLo: 2.01, bpHi: 10.0, iLo: 101, iHi: 200 },
-    { bpLo: 10.01, bpHi: 17.0, iLo: 201, iHi: 300 },
-    { bpLo: 17.01, bpHi: 34.0, iLo: 301, iHi: 400 },
-    { bpLo: 34.01, bpHi: 68.0, iLo: 401, iHi: 500 },
-  ],
-  so2: [
-    { bpLo: 0, bpHi: 40, iLo: 0, iHi: 50 },
-    { bpLo: 40.01, bpHi: 80, iLo: 51, iHi: 100 },
-    { bpLo: 80.01, bpHi: 380, iLo: 101, iHi: 200 },
-    { bpLo: 380.01, bpHi: 800, iLo: 201, iHi: 300 },
-    { bpLo: 800.01, bpHi: 1600, iLo: 301, iHi: 400 },
-    { bpLo: 1600.01, bpHi: 2400, iLo: 401, iHi: 500 },
-  ],
-};
+const CPCB_BREAKPOINTS: Record<"pm2_5" | "pm10" | "no2" | "so2" | "o3" | "coMg", BreakpointRow[]> =
+  {
+    pm2_5: [
+      { bpLo: 0, bpHi: 30, iLo: 0, iHi: 50 },
+      { bpLo: 30.01, bpHi: 60, iLo: 51, iHi: 100 },
+      { bpLo: 60.01, bpHi: 90, iLo: 101, iHi: 200 },
+      { bpLo: 90.01, bpHi: 120, iLo: 201, iHi: 300 },
+      { bpLo: 120.01, bpHi: 250, iLo: 301, iHi: 400 },
+      { bpLo: 250.01, bpHi: 500, iLo: 401, iHi: 500 },
+    ],
+    pm10: [
+      { bpLo: 0, bpHi: 50, iLo: 0, iHi: 50 },
+      { bpLo: 50.01, bpHi: 100, iLo: 51, iHi: 100 },
+      { bpLo: 100.01, bpHi: 250, iLo: 101, iHi: 200 },
+      { bpLo: 250.01, bpHi: 350, iLo: 201, iHi: 300 },
+      { bpLo: 350.01, bpHi: 430, iLo: 301, iHi: 400 },
+      { bpLo: 430.01, bpHi: 800, iLo: 401, iHi: 500 },
+    ],
+    no2: [
+      { bpLo: 0, bpHi: 40, iLo: 0, iHi: 50 },
+      { bpLo: 40.01, bpHi: 80, iLo: 51, iHi: 100 },
+      { bpLo: 80.01, bpHi: 180, iLo: 101, iHi: 200 },
+      { bpLo: 180.01, bpHi: 280, iLo: 201, iHi: 300 },
+      { bpLo: 280.01, bpHi: 400, iLo: 301, iHi: 400 },
+      { bpLo: 400.01, bpHi: 800, iLo: 401, iHi: 500 },
+    ],
+    o3: [
+      { bpLo: 0, bpHi: 50, iLo: 0, iHi: 50 },
+      { bpLo: 50.01, bpHi: 100, iLo: 51, iHi: 100 },
+      { bpLo: 100.01, bpHi: 168, iLo: 101, iHi: 200 },
+      { bpLo: 168.01, bpHi: 208, iLo: 201, iHi: 300 },
+      { bpLo: 208.01, bpHi: 748, iLo: 301, iHi: 400 },
+      { bpLo: 748.01, bpHi: 1200, iLo: 401, iHi: 500 },
+    ],
+    coMg: [
+      { bpLo: 0, bpHi: 1.0, iLo: 0, iHi: 50 },
+      { bpLo: 1.01, bpHi: 2.0, iLo: 51, iHi: 100 },
+      { bpLo: 2.01, bpHi: 10.0, iLo: 101, iHi: 200 },
+      { bpLo: 10.01, bpHi: 17.0, iLo: 201, iHi: 300 },
+      { bpLo: 17.01, bpHi: 34.0, iLo: 301, iHi: 400 },
+      { bpLo: 34.01, bpHi: 68.0, iLo: 401, iHi: 500 },
+    ],
+    so2: [
+      { bpLo: 0, bpHi: 40, iLo: 0, iHi: 50 },
+      { bpLo: 40.01, bpHi: 80, iLo: 51, iHi: 100 },
+      { bpLo: 80.01, bpHi: 380, iLo: 101, iHi: 200 },
+      { bpLo: 380.01, bpHi: 800, iLo: 201, iHi: 300 },
+      { bpLo: 800.01, bpHi: 1600, iLo: 301, iHi: 400 },
+      { bpLo: 1600.01, bpHi: 2400, iLo: 401, iHi: 500 },
+    ],
+  };
 
 export function calculateCPCBSubIndex(
   pollutant: keyof typeof CPCB_BREAKPOINTS,

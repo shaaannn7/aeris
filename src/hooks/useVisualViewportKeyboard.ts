@@ -2,15 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const TEXT_INPUT_TYPES = new Set([
-  "text",
-  "search",
-  "email",
-  "url",
-  "tel",
-  "password",
-  "number",
-]);
+const TEXT_INPUT_TYPES = new Set(["text", "search", "email", "url", "tel", "password", "number"]);
 
 function isEditableElement(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
@@ -36,9 +28,7 @@ export function useVisualViewportKeyboard() {
 
     const recompute = () => {
       const vv = window.visualViewport;
-      const viewportShrink = vv
-        ? window.innerHeight - vv.height - vv.offsetTop > 100
-        : false;
+      const viewportShrink = vv ? window.innerHeight - vv.height - vv.offsetTop > 100 : false;
 
       const mainEl = document.getElementById("main-content");
       const activeEl = document.activeElement;

@@ -60,18 +60,22 @@ export function HeroChatPreview() {
             <div className="atmosphere-well rounded-2xl rounded-tl-md p-4 sm:p-5 space-y-2.5 border border-white/[0.1]">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-accent">
-                  AERIS Family Shield • CPCB AQI {Math.round(DEMO_CHAT_SNAPSHOT.aqi)} ({DEMO_CHAT_SNAPSHOT.category})
+                  AERIS Family Shield • CPCB AQI {Math.round(DEMO_CHAT_SNAPSHOT.aqi)} (
+                  {DEMO_CHAT_SNAPSHOT.category})
                 </span>
                 <span className="text-foreground-muted">Sample Delhi winter preview</span>
               </div>
               <p className="text-xs sm:text-sm text-foreground-secondary leading-relaxed">
-                <strong className="text-foreground">Keep cricket indoors today.</strong> With PM2.5 near{" "}
+                <strong className="text-foreground">Keep cricket indoors today.</strong> With PM2.5
+                near{" "}
                 <strong className="text-foreground">
                   {Math.round(DEMO_CHAT_SNAPSHOT.pollutants.pm2_5.value ?? 196)} µg/m³
                 </strong>{" "}
                 and calm winter wind ({DEMO_CHAT_SNAPSHOT.weather.windSpeedKmh} km/h), running kids
                 breathe ~4.8× more fine particles. Keep windows shut and use warm-up drills indoors;
-                save brief essential outings for <strong className="text-foreground">{DEMO_CHAT_BEST_WINDOW.suggestedWindow}</strong> with an N95 mask.
+                save brief essential outings for{" "}
+                <strong className="text-foreground">{DEMO_CHAT_BEST_WINDOW.suggestedWindow}</strong>{" "}
+                with an N95 mask.
               </p>
               <div className="pt-2 border-t border-white/[0.06] flex flex-wrap items-center gap-3 text-[11px] text-foreground-secondary">
                 <span className="px-2.5 py-0.5 rounded-full bg-accent/15 text-accent font-medium">

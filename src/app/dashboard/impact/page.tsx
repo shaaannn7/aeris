@@ -70,7 +70,9 @@ export default function ImpactPage() {
             </span>
             <span className="text-sm text-foreground-muted">kg CO₂e</span>
           </div>
-          <p className="text-xs text-foreground-secondary">Verified against Indian emission factors</p>
+          <p className="text-xs text-foreground-secondary">
+            Verified against Indian emission factors
+          </p>
         </div>
 
         <div className="atmosphere-card rounded-3xl p-6 space-y-2">
@@ -84,7 +86,9 @@ export default function ImpactPage() {
             </span>
             <span className="text-sm text-foreground-muted">logged swaps</span>
           </div>
-          <p className="text-xs text-foreground-secondary">Across transit, home energy &amp; waste</p>
+          <p className="text-xs text-foreground-secondary">
+            Across transit, home energy &amp; waste
+          </p>
         </div>
 
         <div className="atmosphere-card rounded-3xl p-6 space-y-2">
@@ -118,7 +122,8 @@ export default function ImpactPage() {
               Community Ripple in {location.name}
             </h2>
             <p className="text-xs text-foreground-secondary">
-              See how your logged habits multiply when neighbors and local families adopt them together.
+              See how your logged habits multiply when neighbors and local families adopt them
+              together.
             </p>
           </div>
 
@@ -146,7 +151,10 @@ export default function ImpactPage() {
                   }`}
                 >
                   {active && (
-                    <span className="lg-segment-active-mint absolute inset-0 rounded-full" aria-hidden="true" />
+                    <span
+                      className="lg-segment-active-mint absolute inset-0 rounded-full"
+                      aria-hidden="true"
+                    />
                   )}
                   <span className="relative z-10">{opt.label}</span>
                 </button>
@@ -157,13 +165,17 @@ export default function ImpactPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="atmosphere-well rounded-2xl p-4 space-y-1">
-            <span className="text-[11px] text-foreground-muted block">Combined Emissions Avoided</span>
+            <span className="text-[11px] text-foreground-muted block">
+              Combined Emissions Avoided
+            </span>
             <span className="text-xl font-semibold text-accent tabular-nums">
               {(totalSavedKgCO2e * communityScale).toFixed(1)} kg CO₂e
             </span>
           </div>
           <div className="atmosphere-well rounded-2xl p-4 space-y-1">
-            <span className="text-[11px] text-foreground-muted block">Tree Absorption Equivalent</span>
+            <span className="text-[11px] text-foreground-muted block">
+              Tree Absorption Equivalent
+            </span>
             <span className="text-xl font-semibold text-foreground tabular-nums">
               {(treeDaysEquivalent * communityScale).toLocaleString()} tree-days
             </span>
@@ -219,7 +231,10 @@ export default function ImpactPage() {
       })()}
 
       {/* Category Progress Summary */}
-      <section aria-label="Savings by lifestyle area" className="atmosphere-card rounded-3xl p-6 space-y-4">
+      <section
+        aria-label="Savings by lifestyle area"
+        className="atmosphere-card rounded-3xl p-6 space-y-4"
+      >
         <h2 className="text-base font-semibold text-foreground">Where Your Impact Comes From</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {(["Transportation", "Energy", "Household"] as const).map((cat, idx) => {

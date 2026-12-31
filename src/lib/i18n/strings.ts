@@ -48,7 +48,8 @@ export const TRANSLATIONS: Record<AppLanguage, LocaleStrings> = {
     updatedPrefix: "Updated",
     minAgo: "min ago",
     justNow: "just now",
-    disclaimerShort: "Environmental wellness guidance only — not medical advice. Consult a doctor for health symptoms.",
+    disclaimerShort:
+      "Environmental wellness guidance only — not medical advice. Consult a doctor for health symptoms.",
     emergencySymptomNotice:
       "SEEK MEDICAL CARE NOW: Symptoms like breathlessness, chest pain, bluish lips, or severe wheezing require urgent medical attention before any home air steps.",
     shareWhatsApp: "Share on WhatsApp",

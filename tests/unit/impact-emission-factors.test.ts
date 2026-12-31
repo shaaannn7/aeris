@@ -13,7 +13,8 @@ describe("Sustainable Actions & Emission Factors", () => {
     SUSTAINABLE_ACTIONS.forEach((action) => {
       expect(action.emissionFactorKgCO2e).toBeGreaterThan(0);
       expect(action.defaultQuantity).toBeGreaterThan(0);
-      const expectedSavings = Math.round(action.defaultQuantity * action.emissionFactorKgCO2e * 100) / 100;
+      const expectedSavings =
+        Math.round(action.defaultQuantity * action.emissionFactorKgCO2e * 100) / 100;
       expect(action.estimatedSavingsKgCO2e).toBeCloseTo(expectedSavings, 1);
     });
   });

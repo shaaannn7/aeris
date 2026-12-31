@@ -88,7 +88,10 @@ export function generateDailyPlan(
   const hourly = snapshot.hourlyForecast || [];
   const startIdx = outdoor.bestStartIndex ?? 0;
   const endIdx = outdoor.bestEndIndex ?? Math.max(0, Math.min(hourly.length - 1, 2));
-  const currentPm25 = Math.max(12, snapshot.pollutants.pm2_5.value ?? Math.round(cpcbEquivAqi * 0.45));
+  const currentPm25 = Math.max(
+    12,
+    snapshot.pollutants.pm2_5.value ?? Math.round(cpcbEquivAqi * 0.45)
+  );
   const morningPm25 = getPeakMorningPm25(hourly, currentPm25);
   const bestWindowPm25 = getWindowAvgPm25(hourly, startIdx, endIdx, currentPm25 * 0.78);
 
@@ -150,9 +153,11 @@ export function generateDailyPlan(
       activity: isHi
         ? "सुबह की सैर को दोपहर की धूप या घर के अंदर शिफ्ट करें"
         : isVeryPoorOrWorse
-        ? "Skip 6:30 AM outdoor walk — move mobility indoors"
-        : `Shift morning walk to ${outdoor.suggestedWindow}`,
-      suggestedTiming: isVeryPoorOrWorse ? "06:30 AM – 09:00 AM (Indoors)" : outdoor.suggestedWindow,
+          ? "Skip 6:30 AM outdoor walk — move mobility indoors"
+          : `Shift morning walk to ${outdoor.suggestedWindow}`,
+      suggestedTiming: isVeryPoorOrWorse
+        ? "06:30 AM – 09:00 AM (Indoors)"
+        : outdoor.suggestedWindow,
       explanation: isVeryPoorOrWorse
         ? `Early morning winter temperature inversion traps overnight soot and traffic exhaust near breathing height (~${Math.round(morningPm25)} µg/m³ PM2.5). Do stretching or spot-walking indoors today${hasSensitiveMember ? ", protecting kids, elders, and asthma/COPD members" : ""}.`
         : `Cold dawn air caps smoke close to the ground at 6:30 AM. Shifting outdoors to ${outdoor.suggestedWindow} takes advantage of midday mixing when dispersion improves.`,
@@ -199,12 +204,14 @@ export function generateDailyPlan(
       directImpact: `Avoids ~${Math.round(eveningPm25)} µg/m³ evening PM2.5 buildup across family breathing hours.`,
       exposureImpact: `Avoids ~${Math.round(eveningPm25)} µg/m³ evening PM2.5 buildup across family breathing hours.`,
       calculationDetail: {
-        formula: "Evening inhalation avoided = Avoided outdoor duration × Evening peak PM2.5 × Ventilation rate",
+        formula:
+          "Evening inhalation avoided = Avoided outdoor duration × Evening peak PM2.5 × Ventilation rate",
         inputs: [
           { label: "Best afternoon baseline", value: `~${Math.round(bestWindowPm25)} µg/m³ PM2.5` },
           { label: "Evening peak forecast", value: `~${Math.round(eveningPm25)} µg/m³ PM2.5` },
         ],
-        explanation: "Pulling outdoor routines indoors before dusk skips the sharp post-sunset smog rise.",
+        explanation:
+          "Pulling outdoor routines indoors before dusk skips the sharp post-sunset smog rise.",
         sourceNote: "Hourly PM2.5 forecast + USEPA inhalation rate model",
       },
       impactBadge: "Protected evening hours",
@@ -224,8 +231,8 @@ export function generateDailyPlan(
       activity: ventilation.canOpenWindows
         ? "Open windows briefly for 15 min cross-breeze"
         : isHi
-        ? "खिड़कियाँ बंद रखें, दरारें सील करें और गीला पोंछा लगाएँ"
-        : "Seal window gaps strictly & wet-mop instead of dry broom",
+          ? "खिड़कियाँ बंद रखें, दरारें सील करें और गीला पोंछा लगाएँ"
+          : "Seal window gaps strictly & wet-mop instead of dry broom",
       suggestedTiming: "All day indoors",
       explanation: isVeryPoorOrWorse
         ? `${ventilation.detailedAdvice} Press rolled damp towels under leaky door thresholds and wet-mop rooms once daily—dry sweeping launches settled dust right back into kids' breathing zones.`
@@ -238,11 +245,15 @@ export function generateDailyPlan(
         ? "Keeps outdoor heavy smog out and lowers floor-level dust spikes via wet wiping."
         : "Safe short airing while blocking fine-dust resuspension.",
       calculationDetail: {
-        formula: "Safety Rule (CPCB-equivalent): Safe <=100 (Cross-breeze) | Caution 101–200 (Best window) | Seal >200 (Do not open)",
+        formula:
+          "Safety Rule (CPCB-equivalent): Safe <=100 (Cross-breeze) | Caution 101–200 (Best window) | Seal >200 (Do not open)",
         inputs: [
           { label: "Outdoor reading", value: `${stdName} ${effectiveAqi} (${aqiDetail.label})` },
           { label: "CPCB equivalent tier", value: `${cpcbEquivAqi}` },
-          { label: "Home risk profile", value: hasSensitiveMember ? "Vulnerable household" : "Standard" },
+          {
+            label: "Home risk profile",
+            value: hasSensitiveMember ? "Vulnerable household" : "Standard",
+          },
         ],
         explanation: "Never recommend opening windows when outdoor AQI exceeds 200.",
         sourceNote: "AERIS CPCB Safety-Critical Rule Engine & WHO Household Air Guidance",
@@ -310,19 +321,28 @@ export function generateDailyPlan(
               formula: "Daily reduction = Household biomass cookstove displacement benchmark",
               inputs: [
                 { label: "Fuel replaced", value: `${user.cookingFuel}` },
-                { label: "PM2.5 avoided", value: `${EMISSION_FACTORS.cleanCookingSwitchPerDay.pm25GramsPerUnit} g/day` },
-                { label: "CO₂e avoided", value: `${EMISSION_FACTORS.cleanCookingSwitchPerDay.co2eKgPerUnit} kg/day` },
+                {
+                  label: "PM2.5 avoided",
+                  value: `${EMISSION_FACTORS.cleanCookingSwitchPerDay.pm25GramsPerUnit} g/day`,
+                },
+                {
+                  label: "CO₂e avoided",
+                  value: `${EMISSION_FACTORS.cleanCookingSwitchPerDay.co2eKgPerUnit} kg/day`,
+                },
               ],
-              explanation: "Clean fuels prevent intense indoor soot emissions in closed winter kitchens.",
+              explanation:
+                "Clean fuels prevent intense indoor soot emissions in closed winter kitchens.",
               sourceNote: EMISSION_FACTORS.cleanCookingSwitchPerDay.source,
             }
           : {
-              formula: "Localized source capture = Kitchen exhaust fan + Closed interior bedroom doors",
+              formula:
+                "Localized source capture = Kitchen exhaust fan + Closed interior bedroom doors",
               inputs: [
                 { label: "Cooking fuel", value: `${user.cookingFuel || "LPG / Induction"}` },
                 { label: "Post-cook vent hold", value: "15 minutes" },
               ],
-              explanation: "Exhausting directly at the burner prevents fine particles drifting across the flat.",
+              explanation:
+                "Exhausting directly at the burner prevents fine particles drifting across the flat.",
               sourceNote: "WHO Indoor Fuel Combustion & Residential Kitchen Ventilation Guidance",
             },
       impactBadge: "Kitchen plume control",
@@ -345,8 +365,8 @@ export function generateDailyPlan(
             ? `सोलो कार की जगह मेट्रो या कारपूल अपनाएँ (${user.commuteDistanceKm || 12} km)`
             : `Carpool / Metro commute instead of solo car (${user.commuteDistanceKm || 12} km)`
           : user.commuteType === "Two-Wheeler"
-          ? `Metro / electric bus instead of two-wheeler (${user.commuteDistanceKm || 12} km)`
-          : "Batch neighborhood errands & walk masked (<1.5 km trips)",
+            ? `Metro / electric bus instead of two-wheeler (${user.commuteDistanceKm || 12} km)`
+            : "Batch neighborhood errands & walk masked (<1.5 km trips)",
       suggestedTiming: "Office & Market Commutes",
       explanation:
         user.commuteType === "Car / Cab" || user.commuteType === "Two-Wheeler"
@@ -380,7 +400,8 @@ export function generateDailyPlan(
       directImpact: `Preventing 2 kg dry-leaf/waste burning avoids ~${leafBurnSavedPm} g toxic PM2.5 and ~${leafBurnSavedCo2} kg CO₂e near bedrooms.`,
       emissionImpact: `Avoiding 2 kg of open leaf/trash smoke spares ~${leafBurnSavedPm} g PM2.5 and ~${leafBurnSavedCo2} kg CO₂e directly in your block.`,
       calculationDetail: {
-        formula: "Avoided PM2.5 = Mass unburned (2 kg) × 8.5 g/kg | Avoided CO₂e = 2 kg × 1.45 kg/kg",
+        formula:
+          "Avoided PM2.5 = Mass unburned (2 kg) × 8.5 g/kg | Avoided CO₂e = 2 kg × 1.45 kg/kg",
         inputs: [
           { label: "Typical swept leaf pile", value: "2 kg" },
           {
@@ -392,7 +413,8 @@ export function generateDailyPlan(
             value: `${EMISSION_FACTORS.avoidOpenWasteBurningPerKg.co2eKgPerUnit} kg/kg`,
           },
         ],
-        explanation: "Open low-temperature burning generates far denser fine smoke per kg than enclosed engines.",
+        explanation:
+          "Open low-temperature burning generates far denser fine smoke per kg than enclosed engines.",
         sourceNote: EMISSION_FACTORS.avoidOpenWasteBurningPerKg.source,
       },
       impactBadge: `-${leafBurnSavedPm} g toxic PM2.5`,
@@ -411,8 +433,8 @@ export function generateDailyPlan(
   const statusContextNote = isUnwellMode
     ? "Household status: Someone unwell — keeping quiet indoor filtration steady & prioritizing medical comfort."
     : isKidsAtSchoolMode
-    ? "Household status: Kids at school — timed fitted-N95 school pickup & calmer post-school indoor hours."
-    : "Household status: Everyone home — coordinating indoor seal, cooking exhaust, and midday window errands together.";
+      ? "Household status: Kids at school — timed fitted-N95 school pickup & calmer post-school indoor hours."
+      : "Household status: Everyone home — coordinating indoor seal, cooking exhaust, and midday window errands together.";
 
   return {
     id: `plan-${Date.now()}`,
@@ -421,8 +443,8 @@ export function generateDailyPlan(
     generalSummary: isVeryPoorOrWorse
       ? `Severe winter smog defense in ${snapshot.location.name} (${stdName} ${effectiveAqi} • ${aqiDetail.label}). Keep windows closed, shift walks indoors or to ${outdoor.suggestedWindow}, and cut neighborhood tailpipe & burning emissions. ${statusContextNote}`
       : isUnwellMode
-      ? `Gentle respiratory recovery plan for ${snapshot.location.name} (${stdName} ${effectiveAqi} • ${aqiDetail.label}). Someone at home is unwell — minimize exertion outdoors; safest window is ${outdoor.suggestedWindow}.`
-      : `Balanced clean-air plan for ${snapshot.location.name} (${stdName} ${effectiveAqi} • ${aqiDetail.label}). Best outdoor window is ${outdoor.suggestedWindow}. ${statusContextNote}`,
+        ? `Gentle respiratory recovery plan for ${snapshot.location.name} (${stdName} ${effectiveAqi} • ${aqiDetail.label}). Someone at home is unwell — minimize exertion outdoors; safest window is ${outdoor.suggestedWindow}.`
+        : `Balanced clean-air plan for ${snapshot.location.name} (${stdName} ${effectiveAqi} • ${aqiDetail.label}). Best outdoor window is ${outdoor.suggestedWindow}. ${statusContextNote}`,
     items,
     generatedAt: new Date().toISOString(),
     isAiGenerated: false,

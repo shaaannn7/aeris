@@ -7,7 +7,11 @@ import { ArrowRight, MapPin, SunMedium, Wind, Droplets, Home } from "lucide-reac
 import { motion, AnimatePresence } from "framer-motion";
 import { EnvironmentalSnapshot, LocationInfo } from "@/types/environment";
 import { INDIAN_CITY_PRESETS } from "@/lib/store/aeris-store";
-import { getAQIDetail, getAQIStandardConfig, getStandardSpectrumPercent } from "@/services/environment/aqi-standards";
+import {
+  getAQIDetail,
+  getAQIStandardConfig,
+  getStandardSpectrumPercent,
+} from "@/services/environment/aqi-standards";
 import { getVentilationAdvice, toCpcbEquivalentAqi } from "@/services/environment/cpcb-aqi";
 import { generateRealisticDemoSnapshot } from "@/services/environment/normalizer";
 import { getBestWindow } from "@/services/environment/outdoor-window-engine";
@@ -42,13 +46,15 @@ export function HeroInteractiveCard() {
   );
 
   // Deterministic initial winter smog snapshot so static SSR and client hydration always match byte-for-byte
-  const [snapshotsByCity, setSnapshotsByCity] = useState<Record<string, EnvironmentalSnapshot>>(() => {
-    const initial: Record<string, EnvironmentalSnapshot> = {};
-    HERO_CITIES.forEach((city) => {
-      initial[city.name] = generateRealisticDemoSnapshot(city, "CPCB", SSR_SAFE_DEMO_DATE);
-    });
-    return initial;
-  });
+  const [snapshotsByCity, setSnapshotsByCity] = useState<Record<string, EnvironmentalSnapshot>>(
+    () => {
+      const initial: Record<string, EnvironmentalSnapshot> = {};
+      HERO_CITIES.forEach((city) => {
+        initial[city.name] = generateRealisticDemoSnapshot(city, "CPCB", SSR_SAFE_DEMO_DATE);
+      });
+      return initial;
+    }
+  );
   const [isLoadingCity, setIsLoadingCity] = useState<boolean>(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -98,7 +104,8 @@ export function HeroInteractiveCard() {
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
     if (e.key === "ArrowRight") nextIndex = (index + 1) % HERO_CITIES.length;
-    else if (e.key === "ArrowLeft") nextIndex = (index - 1 + HERO_CITIES.length) % HERO_CITIES.length;
+    else if (e.key === "ArrowLeft")
+      nextIndex = (index - 1 + HERO_CITIES.length) % HERO_CITIES.length;
     else if (e.key === "Home") nextIndex = 0;
     else if (e.key === "End") nextIndex = HERO_CITIES.length - 1;
 
@@ -184,7 +191,9 @@ export function HeroInteractiveCard() {
               <div className="flex items-center gap-2 self-end sm:self-auto">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs font-medium text-foreground">
                   <SunMedium className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                  <span className="tabular-nums">{Math.round(snapshot.weather.temperatureC)}°C</span>
+                  <span className="tabular-nums">
+                    {Math.round(snapshot.weather.temperatureC)}°C
+                  </span>
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-[11px] font-medium text-foreground-secondary">
                   Indian AQI (CPCB)
@@ -224,8 +233,8 @@ export function HeroInteractiveCard() {
                           {snapshot.isDemo
                             ? "Sample data"
                             : isLoadingCity
-                            ? "Updating..."
-                            : `Open-Meteo (${formatUpdatedAgo(snapshot.observedAt)})`}
+                              ? "Updating..."
+                              : `Open-Meteo (${formatUpdatedAgo(snapshot.observedAt)})`}
                         </span>
                       </div>
 
@@ -277,8 +286,8 @@ export function HeroInteractiveCard() {
                             idx === 0
                               ? "rounded-l-full"
                               : idx === stdConfig.bands.length - 1
-                              ? "rounded-r-full"
-                              : ""
+                                ? "rounded-r-full"
+                                : ""
                           }`}
                           style={{ backgroundColor: `${band.colorHex}cc` }}
                         />

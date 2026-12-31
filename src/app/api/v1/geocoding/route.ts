@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchLocations } from "@/services/environment/open-meteo-client";
 import { GeocodeQuerySchema } from "@/lib/validation/schemas";
+import { getErrorMessage } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +21,9 @@ export async function GET(req: NextRequest) {
 
     const locations = await searchLocations(parsed.data.name, parsed.data.count);
     return NextResponse.json({ results: locations });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Geocoding failed", message: error.message },
+      { error: "Geocoding failed", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

@@ -4,11 +4,7 @@ import {
   OutdoorWindowRecommendation,
 } from "@/types/environment";
 import { getAQIDetail } from "./aqi-standards";
-import {
-  CPCBSeriesInputs,
-  computeCPCBNationalAqi,
-  computeCPCBSeriesPointAqi,
-} from "./cpcb-aqi";
+import { CPCBSeriesInputs, computeCPCBNationalAqi, computeCPCBSeriesPointAqi } from "./cpcb-aqi";
 
 interface ActivityProfile {
   name: string;
@@ -62,10 +58,7 @@ export function getForecastCpcbAqis(forecast: HourlyForecastItem[]): number[] {
   return forecast.map((item, idx) => {
     const hasRawPollutants =
       item.o3 != null || item.co != null || item.no2 != null || item.so2 != null;
-    if (
-      item.cpcbAqi != null &&
-      (!hasRawPollutants || item.o3_8h != null || item.co_8h != null)
-    ) {
+    if (item.cpcbAqi != null && (!hasRawPollutants || item.o3_8h != null || item.co_8h != null)) {
       return item.cpcbAqi;
     }
     return Math.round(computeCPCBSeriesPointAqi(seriesInputs, idx).aqi);
@@ -182,7 +175,8 @@ export function getBestWindow(snapshot: EnvironmentalSnapshot): BestWindowResult
       chartEndLabel: "3 PM",
       forecastAqi: fallbackAqi,
       allWindowsPoor: fallbackAqi > 150,
-      primaryConcern: fallbackAqi > 200 ? "Dense particulate smog (PM2.5 & PM10)" : "Moderate particle load",
+      primaryConcern:
+        fallbackAqi > 200 ? "Dense particulate smog (PM2.5 & PM10)" : "Moderate particle load",
       reasoning:
         fallbackAqi > 150
           ? `Pollution levels exceed recommended comfort limits (${fallbackAqi} AQI). Keep strenuous workouts indoors.`
@@ -227,10 +221,10 @@ export function getBestWindow(snapshot: EnvironmentalSnapshot): BestWindowResult
     avgBestAqi > 300
       ? "Severe winter smog"
       : avgBestAqi > 200
-      ? "High particulate smog (PM2.5 & PM10)"
-      : avgBestAqi > 100
-      ? "Elevated dust & morning haze"
-      : "Favorable daytime dispersion";
+        ? "High particulate smog (PM2.5 & PM10)"
+        : avgBestAqi > 100
+          ? "Elevated dust & morning haze"
+          : "Favorable daytime dispersion";
 
   const reasoning = allWindowsPoor
     ? `Pollution levels exceed recommended comfort limits (${avgBestAqi} AQI) across today's window (${suggestedWindow}). Keep strenuous exercise indoors and protect sensitive members.`
@@ -267,9 +261,16 @@ export function evaluateOutdoorWindows(
     const score = calculateOutdoorFitness(
       {
         time: snapshot.observedAt,
-        cpcbAqi: standard === "CPCB" ? Math.round(snapshot.aqi) : snapshot.pollutants.cpcb_aqi ?? Math.round(snapshot.aqi),
-        usAqi: snapshot.aqiStandard === "US" ? Math.round(snapshot.aqi) : Math.round(snapshot.aqi * 1.1),
-        europeanAqi: snapshot.aqiStandard === "EU" ? Math.round(snapshot.aqi) : Math.round(snapshot.aqi * 0.35),
+        cpcbAqi:
+          standard === "CPCB"
+            ? Math.round(snapshot.aqi)
+            : (snapshot.pollutants.cpcb_aqi ?? Math.round(snapshot.aqi)),
+        usAqi:
+          snapshot.aqiStandard === "US" ? Math.round(snapshot.aqi) : Math.round(snapshot.aqi * 1.1),
+        europeanAqi:
+          snapshot.aqiStandard === "EU"
+            ? Math.round(snapshot.aqi)
+            : Math.round(snapshot.aqi * 0.35),
         pm2_5: snapshot.pollutants.pm2_5.value ?? 65,
         pm10: snapshot.pollutants.pm10.value ?? 110,
         temperatureC: snapshot.weather.temperatureC,
@@ -334,8 +335,10 @@ export function evaluateOutdoorWindows(
     hourlyFitness.forEach((item, index) => {
       const hour = new Date(item.time).getHours();
       if (preferredRange === "morning" && hour >= 6 && hour < 12) candidateIndices.push(index);
-      else if (preferredRange === "afternoon" && hour >= 12 && hour < 17) candidateIndices.push(index);
-      else if (preferredRange === "evening" && hour >= 17 && hour <= 21) candidateIndices.push(index);
+      else if (preferredRange === "afternoon" && hour >= 12 && hour < 17)
+        candidateIndices.push(index);
+      else if (preferredRange === "evening" && hour >= 17 && hour <= 21)
+        candidateIndices.push(index);
     });
     if (candidateIndices.length === 0) candidateIndices = hourlyFitness.map((_, i) => i);
 

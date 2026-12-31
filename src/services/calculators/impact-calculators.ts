@@ -91,7 +91,8 @@ export function calculateExposureComparison(params: {
   const peak = Math.max(0, params.peakPm25UgM3);
   const optimal = Math.max(0, params.optimalPm25UgM3);
   const hours = Math.max(0.25, params.durationMinutes / 60);
-  const act = ACTIVITY_BREATHING_MULTIPLIERS[params.activity] || ACTIVITY_BREATHING_MULTIPLIERS.walk;
+  const act =
+    ACTIVITY_BREATHING_MULTIPLIERS[params.activity] || ACTIVITY_BREATHING_MULTIPLIERS.walk;
 
   const peakInhaledUg = Math.round(peak * hours * act.rateM3PerHour * 10) / 10;
   const optInhaledUg = Math.round(optimal * hours * act.rateM3PerHour * 10) / 10;

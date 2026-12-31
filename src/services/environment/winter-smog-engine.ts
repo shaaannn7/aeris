@@ -1,8 +1,4 @@
-import {
-  EnvironmentalSnapshot,
-  UserPreferences,
-  WinterSmogAssessment,
-} from "@/types/environment";
+import { EnvironmentalSnapshot, UserPreferences, WinterSmogAssessment } from "@/types/environment";
 import { evaluateOutdoorWindows, getBestWindow } from "./outdoor-window-engine";
 import { formatStandardName, getVentilationAdvice, toCpcbEquivalentAqi } from "./cpcb-aqi";
 import { getAQIDetail } from "./aqi-standards";

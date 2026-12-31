@@ -134,8 +134,8 @@ export function HowItWorksShowcase() {
     activeStep === "timing"
       ? selectedSlot.skyColor
       : activeStep === "protect"
-      ? "#84E4B5"
-      : "#6EE7B7";
+        ? "#84E4B5"
+        : "#6EE7B7";
 
   return (
     <section
@@ -317,7 +317,10 @@ export function HowItWorksShowcase() {
                           className="space-y-6"
                         >
                           {/* Signal Layer Filter Dock */}
-                          <SpatialLayer depth={18} className="flex flex-wrap items-center justify-between gap-3">
+                          <SpatialLayer
+                            depth={18}
+                            className="flex flex-wrap items-center justify-between gap-3"
+                          >
                             <div
                               role="group"
                               aria-label="Inspect atmospheric layer"
@@ -377,7 +380,10 @@ export function HowItWorksShowcase() {
                                 depth={34}
                                 className="relative text-center space-y-0.5 atmosphere-card rounded-2xl px-4 py-2.5 spatial-pop-shadow border border-white/15"
                               >
-                                <MapPin className="w-4 h-4 text-accent mx-auto" aria-hidden="true" />
+                                <MapPin
+                                  className="w-4 h-4 text-accent mx-auto"
+                                  aria-hidden="true"
+                                />
                                 <span className="text-sm font-semibold text-foreground block">
                                   Jaipur
                                 </span>
@@ -394,22 +400,22 @@ export function HowItWorksShowcase() {
                                     {signalFocus === "pm"
                                       ? "Particulate Sensing"
                                       : signalFocus === "breeze"
-                                      ? "Dispersion Airflow"
-                                      : "Solar & Ground Ozone"}
+                                        ? "Dispersion Airflow"
+                                        : "Solar & Ground Ozone"}
                                   </span>
                                   <div className="text-2xl font-semibold text-foreground tabular-nums">
                                     {signalFocus === "pm"
                                       ? "34.6 µg/m³ PM2.5"
                                       : signalFocus === "breeze"
-                                      ? "8.4 km/h SW"
-                                      : "UV 5.4 • O3 58 µg/m³"}
+                                        ? "8.4 km/h SW"
+                                        : "UV 5.4 • O3 58 µg/m³"}
                                   </div>
                                   <p className="text-xs text-foreground-secondary leading-relaxed">
                                     {signalFocus === "pm"
                                       ? "Calibrated hourly against US EPA & European scales so families see clear thresholds."
                                       : signalFocus === "breeze"
-                                      ? "Gentle southwest flow begins clearing street-level winter smog around midday."
-                                      : "Tracks how afternoon warmth disperses low-altitude smog clouds."}
+                                        ? "Gentle southwest flow begins clearing street-level winter smog around midday."
+                                        : "Tracks how afternoon warmth disperses low-altitude smog clouds."}
                                   </p>
                                 </div>
                               </SpatialLayer>
@@ -419,13 +425,17 @@ export function HowItWorksShowcase() {
                                   <span className="text-foreground-muted text-[11px] block">
                                     Zero hardware
                                   </span>
-                                  <span className="font-medium text-foreground">Instant city lookup</span>
+                                  <span className="font-medium text-foreground">
+                                    Instant city lookup
+                                  </span>
                                 </div>
                                 <div className="atmosphere-card rounded-2xl px-3.5 py-2.5">
                                   <span className="text-foreground-muted text-[11px] block">
                                     Global reach
                                   </span>
-                                  <span className="font-medium text-foreground">US &amp; EU scales</span>
+                                  <span className="font-medium text-foreground">
+                                    US &amp; EU scales
+                                  </span>
                                 </div>
                               </SpatialLayer>
                             </div>
@@ -443,7 +453,10 @@ export function HowItWorksShowcase() {
                           className="space-y-5"
                         >
                           {/* Interactive Time-of-Day Scrubber Pills */}
-                          <SpatialLayer depth={18} className="flex flex-wrap items-center justify-between gap-3">
+                          <SpatialLayer
+                            depth={18}
+                            className="flex flex-wrap items-center justify-between gap-3"
+                          >
                             <div
                               role="group"
                               aria-label="Preview time of day"
@@ -467,7 +480,9 @@ export function HowItWorksShowcase() {
                                 );
                               })}
                             </div>
-                            <span className="text-xs text-foreground-muted">Click an hour to scrub sky</span>
+                            <span className="text-xs text-foreground-muted">
+                              Click an hour to scrub sky
+                            </span>
                           </SpatialLayer>
 
                           {/* 3D Solar & Air Dispersion Horizon Arc */}
@@ -539,7 +554,10 @@ export function HowItWorksShowcase() {
                             </div>
 
                             <div className="flex items-center gap-2 text-xs text-foreground pt-1">
-                              <CheckCircle2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                              <CheckCircle2
+                                className="w-4 h-4 text-accent shrink-0"
+                                aria-hidden="true"
+                              />
                               <span>{selectedSlot.verdict}</span>
                             </div>
                           </div>
@@ -556,7 +574,10 @@ export function HowItWorksShowcase() {
                           className="space-y-5"
                         >
                           {/* Room Sizing Mini Toggle */}
-                          <SpatialLayer depth={18} className="flex flex-wrap items-center justify-between gap-3">
+                          <SpatialLayer
+                            depth={18}
+                            className="flex flex-wrap items-center justify-between gap-3"
+                          >
                             <div
                               role="group"
                               aria-label="Preview room size"
@@ -586,7 +607,9 @@ export function HowItWorksShowcase() {
                                 );
                               })}
                             </div>
-                            <span className="text-xs text-foreground-muted">Compare 3D room volume</span>
+                            <span className="text-xs text-foreground-muted">
+                              Compare 3D room volume
+                            </span>
                           </SpatialLayer>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -598,7 +621,9 @@ export function HowItWorksShowcase() {
                                 </div>
                                 <div className="text-3xl font-semibold text-foreground tabular-nums">
                                   {selectedRoom.cadr}{" "}
-                                  <span className="text-sm font-normal text-foreground-muted">m³/h</span>
+                                  <span className="text-sm font-normal text-foreground-muted">
+                                    m³/h
+                                  </span>
                                 </div>
                                 <span className="text-xs text-foreground-secondary block">
                                   {selectedRoom.swapNote}
@@ -626,9 +651,15 @@ export function HowItWorksShowcase() {
                           </div>
 
                           {/* Mini AI Coach Conversation Preview */}
-                          <SpatialLayer depth={18} className="atmosphere-well rounded-2xl p-4 space-y-2.5">
+                          <SpatialLayer
+                            depth={18}
+                            className="atmosphere-well rounded-2xl p-4 space-y-2.5"
+                          >
                             <div className="flex items-center gap-2 text-xs text-foreground-muted">
-                              <MessageCircle className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                              <MessageCircle
+                                className="w-3.5 h-3.5 text-accent"
+                                aria-hidden="true"
+                              />
                               <span>AERIS GenAI Coach • Direct Impact Answer</span>
                             </div>
                             <p className="text-xs text-foreground-secondary leading-relaxed">

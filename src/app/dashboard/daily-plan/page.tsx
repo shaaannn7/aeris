@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { useAerisStore } from "@/lib/store/aeris-store";
 import { generateDailyPlan } from "@/services/planner/daily-planner-engine";
-import { DailyPlanItem } from "@/types/environment";
+import { DailyPlan, DailyPlanItem } from "@/types/environment";
+import { isValidDailyPlan } from "@/lib/validation/plan-guard";
 import { getLocaleStrings } from "@/lib/i18n/strings";
 import { ImpactBreakdownCard } from "@/components/plan/ImpactBreakdownCard";
 import { getAQIDetail } from "@/services/environment/aqi-standards";
@@ -28,6 +29,7 @@ import { liquidPointerProps } from "@/lib/ui/liquid-glass";
 function DailyPlanSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your daily plan" className="space-y-6">
+      <h1 className="sr-only">Your Daily Plan</h1>
       <div className="space-y-2">
         <div className="h-4 w-48 rounded-full bg-white/[0.06] animate-pulse" />
         <div className="h-10 w-80 max-w-full rounded-2xl bg-white/[0.08] animate-pulse" />
@@ -70,6 +72,7 @@ export default function DailyPlanPage() {
 
   const [isAiRefining, setIsAiRefining] = useState(false);
   const [aiStatusTag, setAiStatusTag] = useState<"gemini" | "fallback">("fallback");
+  const [rateLimitMessage, setRateLimitMessage] = useState<string | null>(null);
   const attemptedKeyRef = useRef<string>("");
   const t = getLocaleStrings(language);
 
@@ -94,73 +97,109 @@ export default function DailyPlanPage() {
 
   const activePlan = validStoredPlan ?? computedPlan;
 
-  const triggerPlanGeneration = async (manual = false) => {
-    if (!snapshot) return;
-    setIsAiRefining(true);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    try {
-      const res = await fetch("/api/v1/plans/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          city: location.name,
-          lat: location.latitude,
-          lon: location.longitude,
-          preferredStandard: aqiStandard,
-          lifestyle: user.lifestyle,
-          householdSize: user.householdSize,
-          householdFocus: user.householdFocus,
-          commuteType: user.commuteType,
-          commuteDistanceKm: user.commuteDistanceKm,
-          areaType: user.areaType,
-          healthFlags: user.healthFlags,
-          cookingFuel: user.cookingFuel === "Solid Fuel / Wood" ? "biomass" : "lpg",
-          hasPurifier: user.hasPurifier,
-          purifierRoomSizeSqm: user.purifierRoomSizeSqm,
-          budgetLevel: user.budgetLevel,
-          language,
-          familyStatus: user.familyStatus || "Everyone home",
-          priorities: user.environmentalPriorities,
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const aiPlan = await res.json();
-      if (
-        aiPlan &&
-        Array.isArray(aiPlan.items) &&
-        aiPlan.items.length > 0 &&
-        aiPlan.items.every((it: any) => Boolean(it.section))
-      ) {
-        setDailyPlan(aiPlan);
-        const usedGemini = aiPlan.provider === "gemini";
-        setAiStatusTag(usedGemini ? "gemini" : "fallback");
-        if (manual) {
-          showToast(
-            usedGemini
-              ? "Plan refined with Google Gemini explanations."
-              : "Basic plan ready (AI unavailable — using local rules).",
-            { tone: usedGemini ? "success" : "info" }
-          );
+  const triggerPlanGeneration = useCallback(
+    async (manual = false) => {
+      if (!snapshot) return;
+      setIsAiRefining(true);
+      setRateLimitMessage(null);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      try {
+        const res = await fetch("/api/v1/plans/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            city: location.name,
+            lat: location.latitude,
+            lon: location.longitude,
+            preferredStandard: aqiStandard,
+            lifestyle: user.lifestyle,
+            householdSize: user.householdSize,
+            householdFocus: user.householdFocus,
+            commuteType: user.commuteType,
+            commuteDistanceKm: user.commuteDistanceKm,
+            areaType: user.areaType,
+            healthFlags: user.healthFlags,
+            cookingFuel: user.cookingFuel === "Solid Fuel / Wood" ? "biomass" : "lpg",
+            hasPurifier: user.hasPurifier,
+            purifierRoomSizeSqm: user.purifierRoomSizeSqm,
+            budgetLevel: user.budgetLevel,
+            language,
+            familyStatus: user.familyStatus || "Everyone home",
+            priorities: user.environmentalPriorities,
+          }),
+        });
+        if (res.status === 429) {
+          const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+          const friendly =
+            errBody.error ||
+            "Too many daily plan refreshes right now. Please wait a minute before regenerating again.";
+          setAiStatusTag("fallback");
+          setRateLimitMessage(friendly);
+          if (computedPlan) {
+            setDailyPlan(computedPlan);
+          }
+          showToast(friendly, { tone: "info" });
+          return;
         }
-      } else {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const aiPlan: unknown = await res.json();
+        if (isValidDailyPlan(aiPlan)) {
+          const typedPlan = aiPlan as DailyPlan & { provider?: string };
+          setDailyPlan(typedPlan);
+          const usedGemini = typedPlan.provider === "gemini";
+          setAiStatusTag(usedGemini ? "gemini" : "fallback");
+          if (manual) {
+            showToast(
+              usedGemini
+                ? "Plan refined with Google Gemini explanations."
+                : "Basic plan ready (AI unavailable — using local rules).",
+              { tone: usedGemini ? "success" : "info" }
+            );
+          }
+        } else {
+          setAiStatusTag("fallback");
+        }
+      } catch {
+        // Fall back silently within 1s to instant deterministic plan
         setAiStatusTag("fallback");
+        if (computedPlan) {
+          setDailyPlan(computedPlan);
+        }
+        if (manual) {
+          showToast("Showing basic rule-based plan (AI unavailable).", { tone: "info" });
+        }
+      } finally {
+        clearTimeout(timer);
+        setIsAiRefining(false);
       }
-    } catch {
-      // Fall back silently within 1s to instant deterministic plan
-      setAiStatusTag("fallback");
-      if (computedPlan) {
-        setDailyPlan(computedPlan);
-      }
-      if (manual) {
-        showToast("Showing basic rule-based plan (AI unavailable).", { tone: "info" });
-      }
-    } finally {
-      clearTimeout(timer);
-      setIsAiRefining(false);
-    }
-  };
+    },
+    [
+      snapshot,
+      location.name,
+      location.latitude,
+      location.longitude,
+      aqiStandard,
+      user.lifestyle,
+      user.householdSize,
+      user.householdFocus,
+      user.commuteType,
+      user.commuteDistanceKm,
+      user.areaType,
+      user.healthFlags,
+      user.cookingFuel,
+      user.hasPurifier,
+      user.purifierRoomSizeSqm,
+      user.budgetLevel,
+      user.familyStatus,
+      user.environmentalPriorities,
+      language,
+      computedPlan,
+      setDailyPlan,
+      showToast,
+    ]
+  );
 
   useEffect(() => {
     if (!snapshot) return;
@@ -174,8 +213,15 @@ export default function DailyPlanPage() {
     } else {
       setAiStatusTag("fallback");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [snapshot, location.name, aqiStandard, language, user.familyStatus, validStoredPlan]);
+  }, [
+    snapshot,
+    location.name,
+    aqiStandard,
+    language,
+    user.familyStatus,
+    validStoredPlan,
+    triggerPlanGeneration,
+  ]);
 
   if (!snapshot || !activePlan) {
     return <DailyPlanSkeleton />;
@@ -294,9 +340,7 @@ export default function DailyPlanPage() {
               Code Calculates • {completedCount}/{activePlan.items.length} done
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-foreground-secondary text-[11px]">
-              {aiStatusTag === "gemini"
-                ? "AI-explained · Gemini"
-                : "Basic plan · AI unavailable"}
+              {aiStatusTag === "gemini" ? "AI-explained · Gemini" : "Basic plan · AI unavailable"}
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-foreground">
@@ -349,7 +393,14 @@ export default function DailyPlanPage() {
               aria-hidden="true"
             />
             <span>
-              {isAiRefining ? "Refining..." : <><Sparkles className="w-3.5 h-3.5 inline mr-1" />Regenerate</>}
+              {isAiRefining ? (
+                "Refining..."
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5 inline mr-1" />
+                  Regenerate
+                </>
+              )}
             </span>
           </button>
         </div>
@@ -360,6 +411,16 @@ export default function DailyPlanPage() {
         <ShieldAlert className="w-4 h-4 text-amber-200 shrink-0 mt-0.5" aria-hidden="true" />
         <span>{t.disclaimerShort}</span>
       </div>
+
+      {rateLimitMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-accent/30 bg-accent/10 px-4 py-3 text-xs text-foreground"
+        >
+          {rateLimitMessage}
+        </div>
+      )}
 
       {/* Grouped Sections A, B, C */}
       {sections.map((sec) => {

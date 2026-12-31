@@ -35,15 +35,15 @@ export function HourlyTrendChart({ hourlyData, standard }: HourlyTrendChartProps
       aqiStandard: standard,
       hourlyForecast: hourlyData,
       observedAt: hourlyData[0]?.time || new Date().toISOString(),
-      pollutants: { pm2_5: { value: hourlyData[0]?.pm2_5 ?? 60 }, pm10: { value: hourlyData[0]?.pm10 ?? 100 } },
+      pollutants: {
+        pm2_5: { value: hourlyData[0]?.pm2_5 ?? 60 },
+        pm10: { value: hourlyData[0]?.pm10 ?? 100 },
+      },
       weather: { temperatureC: 22, relativeHumidity: 60, windSpeedKmh: 5, weatherCode: 1 },
     } as EnvironmentalSnapshot;
 
     const canonical = getBestWindow(pseudoSnapshot);
-    const spanLen = Math.min(
-      hourlyData.length,
-      Math.max(horizonHours, canonical.bestEndIndex + 2)
-    );
+    const spanLen = Math.min(hourlyData.length, Math.max(horizonHours, canonical.bestEndIndex + 2));
     const slice = hourlyData.slice(0, spanLen);
 
     const points = slice.map((item) => {
@@ -69,7 +69,8 @@ export function HourlyTrendChart({ hourlyData, standard }: HourlyTrendChartProps
 
     const startPt = points[canonical.bestStartIndex] ?? points[0];
     const endBoundaryIdx = Math.min(points.length - 1, canonical.bestEndIndex + 1);
-    const endPt = points[endBoundaryIdx] ?? points[canonical.bestEndIndex] ?? points[points.length - 1];
+    const endPt =
+      points[endBoundaryIdx] ?? points[canonical.bestEndIndex] ?? points[points.length - 1];
 
     const stops = points.map((p, i) => ({
       offset: `${points.length > 1 ? Math.round((i / (points.length - 1)) * 100) : 0}%`,
@@ -90,6 +91,16 @@ export function HourlyTrendChart({ hourlyData, standard }: HourlyTrendChartProps
     pm25: { label: "PM2.5 Fine Dust", unit: "µg/m³" },
     pm10: { label: "PM10 Coarse Dust", unit: "µg/m³" },
   };
+
+  const currentMetricVal = chartData[0]?.[metric];
+  const minMetricVal =
+    chartData.length > 0
+      ? chartData.reduce((min, pt) => Math.min(min, pt[metric]), currentMetricVal ?? 0)
+      : 0;
+  const chartSummary =
+    chartData.length > 0
+      ? `${metricMeta[metric].label} ${horizonHours}-hour forecast: ${currentMetricVal} ${metricMeta[metric].unit} now, lowest ${minMetricVal} ${metricMeta[metric].unit} (${bestWindowText}).`
+      : `${metricMeta[metric].label} forecast unavailable.`;
 
   return (
     <section
@@ -177,7 +188,8 @@ export function HourlyTrendChart({ hourlyData, standard }: HourlyTrendChartProps
         </span>
       </div>
 
-      <div className="w-full h-56 sm:h-64 min-w-0">
+      <div role="img" aria-label={chartSummary} className="w-full h-56 sm:h-64 min-w-0">
+        <p className="sr-only">{chartSummary}</p>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
             <defs>

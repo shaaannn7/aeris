@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { IndoorAssessmentRequestSchema } from "@/lib/validation/schemas";
 import { calculateIndoorGuidance } from "@/services/indoor-air/indoor-engine";
+import { getErrorMessage } from "@/lib/errors";
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,9 +17,9 @@ export async function POST(req: NextRequest) {
 
     const guidance = calculateIndoorGuidance(parsed.data, parsed.data.outdoorAqi);
     return NextResponse.json(guidance);
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Failed to generate indoor guidance", message: error.message },
+      { error: "Failed to generate indoor guidance", message: getErrorMessage(error) },
       { status: 500 }
     );
   }

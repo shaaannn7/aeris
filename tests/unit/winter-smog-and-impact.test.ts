@@ -66,7 +66,9 @@ describe("Winter Smog, Family/Community Guidance & Direct Impact", () => {
     expect(plan.city).toBe("New Delhi");
     expect(plan.items.length).toBeGreaterThanOrEqual(5);
     expect(plan.items.some((i) => i.activity.includes("Carpool"))).toBe(true);
-    expect(plan.items.every((i) => typeof i.directImpact === "string" && i.directImpact.length > 15)).toBe(true);
+    expect(
+      plan.items.every((i) => typeof i.directImpact === "string" && i.directImpact.length > 15)
+    ).toBe(true);
   });
 
   it("GenAI fallback responds with family winter smog, indoor hacks, and direct community impact", () => {

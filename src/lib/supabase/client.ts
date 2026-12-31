@@ -7,6 +7,4 @@ export const isSupabaseConfigured = Boolean(
   supabaseUrl && supabaseUrl.trim() !== "" && supabaseAnonKey && supabaseAnonKey.trim() !== ""
 );
 
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey)
-  : null;
+export const supabase = isSupabaseConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
